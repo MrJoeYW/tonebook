@@ -294,6 +294,32 @@ export function resetProgress(): void {
   commit(createEmptyProgress())
 }
 
+/** 导出当前进度为格式化 JSON 文本（用于备份 / 换机） */
+export function exportProgress(): string {
+  return JSON.stringify(state, null, 2)
+}
+
+export type ImportProgressResult = { ok: true } | { ok: false; error: string }
+
+/** 从 JSON 文本导入进度：校验成功后整体替换当前进度并写回 localStorage */
+export function importProgress(text: string): ImportProgressResult {
+  let parsed: unknown
+  try {
+    parsed = JSON.parse(text)
+  } catch {
+    return { ok: false, error: '不是有效的 JSON 文本，请确认备份内容复制完整。' }
+  }
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+    return { ok: false, error: '备份内容格式不正确，需要是拾音导出的进度 JSON。' }
+  }
+  const raw = parsed as Partial<ProgressState>
+  if (raw.version !== 1 || !raw.lessons || typeof raw.lessons !== 'object' || Array.isArray(raw.lessons)) {
+    return { ok: false, error: '没有找到 version 或 lessons 字段，这不是拾音导出的进度备份。' }
+  }
+  commit(sanitizeState(parsed))
+  return { ok: true }
+}
+
 export function passThreshold(total: number): number {
   return Math.max(1, Math.ceil(total * PASS_RATIO))
 }

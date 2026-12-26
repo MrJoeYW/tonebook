@@ -8,3 +8,8 @@ test-results.json
 *.tsbuildinfo
 .DS_Store
 Thumbs.db
+
+# 本地构建产物与安装包（不入库）
+release/
+*.apk
+*.aab

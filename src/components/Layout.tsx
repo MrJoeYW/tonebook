@@ -30,10 +30,10 @@ export function Layout() {
       </a>
       <header className="site-header">
         <div className="container header-inner">
-          <Link to="/" className="brand" aria-label="乐理手帖 · 返回学习路径">
+          <Link to="/" className="brand" aria-label="拾音 · 返回学习路径">
             <BrandMark />
             <span className="brand-text">
-              <strong>乐理手帖</strong>
+              <strong>拾音</strong>
               <small>把乐理弹给你听</small>
             </span>
           </Link>
@@ -70,7 +70,7 @@ export function Layout() {
           <div className="footer-brand">
             <BrandMark size={34} />
             <div>
-              <strong>乐理手帖</strong>
+              <strong>拾音</strong>
               <p>原创课程 · 无需登录 · 学习进度与错题只保存在这台设备上</p>
             </div>
           </div>

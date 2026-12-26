@@ -2,8 +2,10 @@ import { describe, expect, it, vi } from 'vitest'
 import {
   STORAGE_KEY,
   clearMistakes,
+  exportProgress,
   getLessonProgress,
   getProgress,
+  importProgress,
   isQuizPassed,
   passThreshold,
   recordEarAnswer,
@@ -208,6 +210,52 @@ describe('学习进度与持久化', () => {
     expect(state.version).toBe(1)
     expect(state.lessons).toEqual({})
     expect(state.mistakes).toEqual([])
+  })
+
+  it('导出进度为 JSON，可以完整导入到另一份（被清空后的）进度里', () => {
+    recordLessonVisit('lesson-1')
+    recordQuizAttempt('lesson-1', { correct: 5, total: 5, passed: true })
+    setTaskDone('lesson-1', true)
+    recordEarAnswer(true)
+    const exported = exportProgress()
+    expect(JSON.parse(exported).lessons['lesson-1'].completed).toBe(true)
+
+    resetProgress()
+    expect(getProgress().lessons['lesson-1']).toBeUndefined()
+
+    const result = importProgress(exported)
+    expect(result).toEqual({ ok: true })
+    expect(getProgress().lessons['lesson-1']).toMatchObject({ completed: true, taskDone: true, bestScore: 100 })
+    expect(getProgress().earTraining.total).toBe(1)
+    // 导入后写入 localStorage，刷新后仍在
+    const saved = JSON.parse(window.localStorage.getItem(STORAGE_KEY) as string) as { lessons: Record<string, { completed: boolean }> }
+    expect(saved.lessons['lesson-1'].completed).toBe(true)
+  })
+
+  it('导入无效内容时给出具体错误，且不会覆盖现有进度', () => {
+    recordLessonVisit('lesson-1')
+    recordQuizAttempt('lesson-1', { correct: 5, total: 5, passed: true })
+
+    expect(importProgress('{broken json')).toEqual({
+      ok: false,
+      error: '不是有效的 JSON 文本，请确认备份内容复制完整。',
+    })
+    expect(importProgress('[]')).toEqual({
+      ok: false,
+      error: '备份内容格式不正确，需要是拾音导出的进度 JSON。',
+    })
+    expect(importProgress('{"foo":1}')).toEqual({
+      ok: false,
+      error: '没有找到 version 或 lessons 字段，这不是拾音导出的进度备份。',
+    })
+    // 现有进度保持不变
+    expect(getProgress().lessons['lesson-1'].completed).toBe(true)
+
+    // 合法 JSON 中的脏数据会被清洗，不会让应用崩溃
+    const result = importProgress('{"version":1,"lessons":{"lesson-2":{"visited":true,"completed":0,"bestScore":"oops"}}}')
+    expect(result).toEqual({ ok: true })
+    expect(getProgress().lessons['lesson-2']).toMatchObject({ visited: true, completed: false, bestScore: null })
+    expect(getProgress().lessons['lesson-1']).toBeUndefined()
   })
 
   it('resetProgress 清空所有记录', () => {

@@ -4,7 +4,7 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { AppRoutes } from '../../App'
 import { Quiz } from '../../components/Quiz'
 import { TOTAL_QUIZ_QUESTIONS, lessons, modules } from '../../content'
-import { STORAGE_KEY, getProgress, recordMistake, recordQuizAttempt } from '../../progress/store'
+import { STORAGE_KEY, getProgress, recordMistake, recordQuizAttempt, resetProgress } from '../../progress/store'
 import { HomePage } from '../HomePage'
 import { LessonPage } from '../LessonPage'
 
@@ -234,6 +234,34 @@ describe('首页', () => {
 
     expect(screen.getByTestId('mistake-list')).toHaveTextContent('测试错题题干')
     expect(screen.getByTestId('mistake-list')).toHaveTextContent('具体解析文字')
+  })
+
+  it('可以导出学习进度 JSON，并在清空后粘贴导入恢复', () => {
+    recordQuizAttempt('lesson-1', { correct: 5, total: 5, passed: true })
+    render(
+      <MemoryRouter>
+        <HomePage />
+      </MemoryRouter>,
+    )
+
+    fireEvent.click(screen.getByTestId('progress-export'))
+    const exportBox = screen.getByTestId('progress-export-text') as HTMLTextAreaElement
+    expect(exportBox.value).toContain('"version": 1')
+    expect(exportBox.value).toContain('"lesson-1"')
+
+    act(() => {
+      resetProgress()
+    })
+    expect(getProgress().lessons['lesson-1']).toBeUndefined()
+
+    fireEvent.change(screen.getByTestId('progress-import-text'), { target: { value: exportBox.value } })
+    fireEvent.click(screen.getByTestId('progress-import'))
+    expect(screen.getByTestId('progress-backup-message')).toHaveTextContent('进度已导入')
+    expect(getProgress().lessons['lesson-1'].completed).toBe(true)
+
+    fireEvent.change(screen.getByTestId('progress-import-text'), { target: { value: 'not json' } })
+    fireEvent.click(screen.getByTestId('progress-import'))
+    expect(screen.getByTestId('progress-backup-message')).toHaveTextContent('不是有效的 JSON 文本')
   })
 
   it('初始状态下第一课可直接开始，其余课程按顺序锁定', () => {

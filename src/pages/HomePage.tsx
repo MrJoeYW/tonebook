@@ -1,9 +1,10 @@
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { describeUnlockRequirement, TOTAL_QUIZ_QUESTIONS, lessonIds, lessons, lessonsById, modules } from '../content'
 import { TOOLS } from '../content/tools'
 import type { Lesson } from '../content/types'
 import { getLessonStatus, countCompletedLessons } from '../progress/logic'
-import { clearMistakes, getLessonProgress } from '../progress/store'
+import { clearMistakes, exportProgress, getLessonProgress, importProgress } from '../progress/store'
 import type { ProgressState } from '../progress/store'
 import { useProgress } from '../progress/useProgress'
 import { useDocumentTitle } from '../lib/hooks'
@@ -167,6 +168,131 @@ function LessonCard({ lesson, progress }: { lesson: Lesson; progress: ProgressSt
     <Link to={`/lesson/${lesson.id}`} className={`lesson-card is-${status}`} data-testid={`lesson-card-${lesson.number}`}>
       {body}
     </Link>
+  )
+}
+
+function ProgressBackup() {
+  const [exportText, setExportText] = useState('')
+  const [importText, setImportText] = useState('')
+  const [message, setMessage] = useState<{ kind: 'ok' | 'err'; text: string } | null>(null)
+
+  const handleExport = () => {
+    setExportText(exportProgress())
+    setMessage(null)
+  }
+
+  const handleCopy = async () => {
+    const text = exportText || exportProgress()
+    setExportText(text)
+    try {
+      if (!navigator.clipboard?.writeText) throw new Error('clipboard unavailable')
+      await navigator.clipboard.writeText(text)
+      setMessage({ kind: 'ok', text: '已复制到剪贴板。可以粘贴到备忘录或聊天窗口保存。' })
+    } catch {
+      setMessage({ kind: 'err', text: '复制失败：请长按或手动全选上面的文本框复制。' })
+    }
+  }
+
+  const handleDownload = () => {
+    const text = exportText || exportProgress()
+    setExportText(text)
+    try {
+      const blob = new Blob([text], { type: 'application/json' })
+      const url = URL.createObjectURL(blob)
+      const link = document.createElement('a')
+      link.href = url
+      link.download = 'tonebook-progress.json'
+      document.body.appendChild(link)
+      link.click()
+      link.remove()
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000)
+      setMessage({ kind: 'ok', text: '已生成 tonebook-progress.json。如果当前环境没有开始下载，请改用“复制”。' })
+    } catch {
+      setMessage({ kind: 'err', text: '当前环境不支持下载文件，请使用“复制”。' })
+    }
+  }
+
+  const handleImport = () => {
+    const result = importProgress(importText)
+    if (result.ok) {
+      setMessage({ kind: 'ok', text: '进度已导入，已替换为备份里的学习记录。' })
+      setImportText('')
+    } else {
+      setMessage({ kind: 'err', text: result.error })
+    }
+  }
+
+  return (
+    <details className="backup-details" data-testid="progress-backup">
+      <summary>
+        <span>备份与恢复学习进度</span>
+        <small>导出 / 导入 JSON；换设备或清除数据前先备份</small>
+      </summary>
+      <div className="backup-body">
+        <div className="backup-col">
+          <h4>导出当前进度</h4>
+          <p>把学习进度、错题本、听音统计和工具设置打包成一段 JSON。手机端建议用“复制”保存到备忘录或聊天窗口。</p>
+          <div className="backup-actions">
+            <button type="button" className="btn btn-outline btn-sm" onClick={handleExport} data-testid="progress-export">
+              生成备份
+            </button>
+            <button type="button" className="btn btn-outline btn-sm" onClick={handleCopy} data-testid="progress-copy">
+              复制
+            </button>
+            <button type="button" className="btn btn-ghost btn-sm" onClick={handleDownload} data-testid="progress-download">
+              下载 .json
+            </button>
+          </div>
+          <textarea
+            className="backup-text"
+            readOnly
+            value={exportText}
+            placeholder="点击“生成备份”后，这里会显示进度 JSON，再点“复制”或“下载 .json”。"
+            aria-label="导出的进度 JSON"
+            rows={4}
+            onFocus={(event) => {
+              if (!exportText) setExportText(exportProgress())
+              event.currentTarget.select()
+            }}
+            data-testid="progress-export-text"
+          />
+        </div>
+        <div className="backup-col">
+          <h4>导入备份</h4>
+          <p>把之前复制的 JSON 粘贴到下面。导入会整体替换这台设备上的当前进度，请确认内容正确。</p>
+          <textarea
+            className="backup-text"
+            value={importText}
+            onChange={(event) => setImportText(event.target.value)}
+            placeholder="在这里粘贴进度 JSON"
+            aria-label="要导入的进度 JSON"
+            rows={4}
+            data-testid="progress-import-text"
+          />
+          <div className="backup-actions">
+            <button
+              type="button"
+              className="btn btn-primary btn-sm"
+              onClick={handleImport}
+              disabled={!importText.trim()}
+              data-testid="progress-import"
+            >
+              导入并覆盖当前进度
+            </button>
+          </div>
+        </div>
+        <div className="feedback-row backup-feedback" aria-live="polite">
+          {message && (
+            <div
+              className={`feedback ${message.kind === 'ok' ? 'feedback-ok' : 'feedback-err'}`}
+              data-testid="progress-backup-message"
+            >
+              {message.text}
+            </div>
+          )}
+        </div>
+      </div>
+    </details>
   )
 }
 
@@ -400,6 +526,8 @@ export function HomePage() {
             </Link>
           </div>
         </div>
+
+        <ProgressBackup />
       </section>
     </div>
   )

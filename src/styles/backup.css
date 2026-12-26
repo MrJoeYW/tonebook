@@ -1,0 +1,131 @@
+/* ==========================================================================
+   学习进度备份与恢复（导出 / 导入 JSON）
+   ========================================================================== */
+
+.backup-details {
+  margin-top: 18px;
+  border-radius: 18px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+
+.backup-details > summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  padding: 15px 20px;
+  cursor: pointer;
+  list-style: none;
+  font-size: 14.5px;
+  font-weight: 800;
+  color: var(--ink);
+  user-select: none;
+}
+
+.backup-details > summary::-webkit-details-marker {
+  display: none;
+}
+
+.backup-details > summary::before {
+  content: '+';
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--brand-tint);
+  color: var(--brand);
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.backup-details[open] > summary::before {
+  content: '−';
+}
+
+.backup-details > summary small {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.backup-details > summary:hover {
+  background: var(--brand-tint);
+}
+
+.backup-body {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px 22px;
+  padding: 18px 20px 20px;
+  border-top: 1px dashed var(--line);
+}
+
+.backup-col {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.backup-col h4 {
+  font-size: 14.5px;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.backup-col p {
+  font-size: 12.5px;
+  line-height: 1.65;
+  color: var(--muted);
+}
+
+.backup-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.backup-text {
+  width: 100%;
+  min-height: 96px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1.5px solid var(--line-strong);
+  background: var(--surface-2);
+  color: var(--ink-soft);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px;
+  line-height: 1.55;
+  resize: vertical;
+}
+
+.backup-text:focus {
+  outline: none;
+  border-color: var(--brand);
+  background: var(--surface);
+}
+
+.backup-feedback {
+  grid-column: 1 / -1;
+}
+
+.backup-feedback:empty {
+  display: none;
+}
+
+@media (max-width: 720px) {
+  .backup-body {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 16px 14px 18px;
+  }
+
+  .backup-details > summary {
+    padding: 14px 16px;
+  }
+}

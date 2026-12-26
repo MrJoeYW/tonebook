@@ -1,4 +1,4 @@
-# 乐理手帖（Tonebook）· 交互式中文乐理学习应用
+# 拾音（Tonebook）· 交互式中文乐理学习应用
 
 把乐理，弹给你听。
 
@@ -13,8 +13,16 @@ npm install
 npm run dev        # 启动开发服务器，默认 http://localhost:5173
 npm run build      # 类型检查并构建生产版本到 dist/
 npm run preview    # 本地预览生产构建
-npm test           # 运行 Vitest 测试（78 个用例）
+npm test           # 运行 Vitest 测试（81 个用例）
 npm run typecheck  # 仅运行 TypeScript 类型检查
+npm run tauri dev  # 桌面端（Tauri 2）开发预览
+```
+
+Android 客户端（Tauri 2）见下文「Tauri 2 客户端」一节，常用命令：
+
+```bash
+npx tauri android build --apk --target aarch64   # 构建 Release APK（arm64-v8a，需要签名配置）
+npx tauri android build --apk --debug --target aarch64  # Debug APK（自动使用调试签名，可直接安装）
 ```
 
 ## 已实现的功能
@@ -66,6 +74,17 @@ npm run typecheck  # 仅运行 TypeScript 类型检查
 - **学习进度**：课程访问、最好成绩、尝试次数、课后任务勾选、错题本、听音统计与工具设置均保存在 `localStorage`（键 `tonebook:progress:v1`；旧键 `yueli-shoutie:progress:v1` 会在首次读取时自动迁移）；损坏的数据会被安全回退为空进度。
 - **解锁规则**：第 1 课默认开放，之后每课需完成前置课程的小练习（≥60%）；首页显示总体进度、可继续的下一课、各课状态与错题本。
 - **首页学习记录**：展示最近错题（题干、你的答案、正确答案、解析）与听音练习统计，可清空错题本。
+- **进度备份与恢复**：首页「备份与恢复学习进度」可以把学习进度、错题本、听音统计和工具设置导出为 JSON（生成备份 / 复制到剪贴板 / 下载 `tonebook-progress.json`），在另一台设备粘贴后「导入并覆盖当前进度」即可恢复；无效内容会给出具体错误且不会覆盖现有进度。手机端 WebView 里推荐用「复制」保存文本。
+
+### Tauri 2 客户端（Android 优先）
+
+- 桌面端与 Android 共用同一套前端与 `src-tauri/` 配置：`productName` 为「拾音」、`identifier` 为 `com.tonebook.app`、版本 `1.0.0`；Windows 桌面窗口默认 1280×860（最小 960×680）。
+- Android 工程位于 `src-tauri/gen/android`：包名 `com.tonebook.app`、应用名「拾音」、`minSdk 24`、`compileSdk / targetSdk 37`、Kotlin 2.2.10、AGP 9.5.2、Gradle 9.9.2；图标由 `public/favicon.svg` 通过 `npx tauri icon public/favicon.svg` 生成。
+- **移动端适配（安全区）**：实测 Android WebView（Chrome 133）中 CSS `env(safe-area-inset-*)` 恒为 0，因此由原生层处理——`MainActivity.kt` 在 `enableEdgeToEdge()` 后用 `ViewCompat.setOnApplyWindowInsetsListener` 给内容区域加系统栏 / 刘海 / 输入法内边距，并把背景设为 `#F7F2E8`、状态栏与导航栏图标设为深色（浅色主题，`values/themes.xml` 与 `values-night/themes.xml` 统一为 `Theme.Material3.Light.NoActionBar`）。CSS 的 `viewport-fit=cover` 与 `env(safe-area-inset-*)` 仍保留，用于普通浏览器 / iOS 作为回退。
+- **Android 返回键**：由 Tauri / Wry 的 `WryActivity` 处理——应用内有历史记录时返回上一页，回到首页后再按才退出（已在模拟器验证）。
+- **Release APK**：`release/Tonebook-1.0.0-arm64.apk`（约 11 MB，仅 `arm64-v8a`，APK Signature Scheme v2 签名，可用 `apksigner verify` 校验）。签名 keystore 位于 `C:\Users\MrJoe\.tonebook\keystore\tonebook-upload.jks`（alias `tonebook`），`src-tauri/gen/android/keystore.properties`（被 `.gitignore` 忽略）指向它；**请备份整个 `.tonebook\keystore` 文件夹，丢失后将无法覆盖升级已安装的 App**。`app/build.gradle.kts` 会读取 `keystore.properties` 为 release 构建签名（文件不存在时自动跳过签名配置，不影响他人构建 debug 包）。
+- **验证情况**：在 `AOSP_API36`（Android 16 / API 36，x86_64）模拟器上安装 debug 包验证了：离线冷启动、首页与课程页渲染、安全区避让、状态栏与手势条、应用内返回键、节奏篇三课交互与播放 / 停止、听辨题播放、进度导出面板；发布包（aarch64）已通过 `apksigner verify` 校验，尚未在 arm64 真机上安装，需要你用平板 / 手机实测音频与手感。
+- **构建环境**：Rust 1.101（含 4 个 Android target）、`NDK_HOME=D:\Android\ndk\28.2.13676358`、`ANDROID_HOME=D:\Android`（platforms 36 / 37.0、build-tools 36 / 37、platform-tools）、JDK 17、VS 2022 生成工具；Rust 依赖走 rsproxy 镜像（`~/.cargo/config.toml`），Gradle 下载走本机代理（`~/.gradle/gradle.properties`）。
 
 ### 可访问性与交互细节
 
@@ -137,7 +156,7 @@ src/
 
 ## 测试
 
-`npm test` 运行 78 个自动化用例，覆盖[初版方案](docs/archive/初版方案.md)与 [v2 方案](docs/方案-v2.md)中的验收点：
+`npm test` 运行 81 个自动化用例，覆盖[初版方案](docs/archive/初版方案.md)与 [v2 方案](docs/方案-v2.md)中的验收点：
 
 - **乐理计算**（`src/music/__tests__/music.test.ts`）
   - C 大三和弦 = C–E–G；A 小三和弦 = A–C–E；角色与音程标签正确。
@@ -154,6 +173,7 @@ src/
 - **进度存储**（`src/progress/__tests__/store.test.ts`）
   - 60% 通过线、解锁链、最好成绩、任务勾选、错题去重与上限、听音统计、工具设置。
   - 重新加载模块模拟刷新后进度仍在；旧存储键 `yueli-shoutie:progress:v1` 自动迁移；损坏的 localStorage 数据不会导致崩溃。
+  - 导出 JSON 并导入到清空后的进度里可完整恢复；无效 JSON、缺字段、脏数据分别给出错误或安全清洗，不会误覆盖现有进度；首页备份面板可生成、粘贴导入并提示错误。
 - **交互与联动**（`src/components/__tests__/instruments.test.tsx`、`src/components/__tests__/rhythm.test.tsx`、`src/components/tools/__tests__/tools.test.tsx`、`src/pages/__tests__/pages.test.tsx`）
   - 点击钢琴键 / 吉他品位显示音名与唱名 / 弦品音名，并回调正确数据。
   - 三和弦搭建台、音阶探索器、和弦进行、进阶实验室中钢琴与指板同步。

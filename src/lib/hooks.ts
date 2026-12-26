@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { Dispatch, SetStateAction } from 'react'
 
-/** 页面标题，例如“音程 · 乐理手帖” */
+/** 页面标题，例如“音程 · 拾音” */
 export function useDocumentTitle(title: string) {
   useEffect(() => {
-    document.title = title ? `${title} · 乐理手帖` : '乐理手帖 · 把乐理弹给你听'
+    document.title = title ? `${title} · 拾音` : '拾音 · 把乐理弹给你听'
   }, [title])
 }
 
