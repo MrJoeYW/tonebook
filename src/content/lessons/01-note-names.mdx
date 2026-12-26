@@ -1,0 +1,106 @@
+export const meta = {
+  id: 'lesson-1',
+  slug: 'note-names',
+  number: 1,
+  module: '准备篇',
+  moduleEn: 'FOUNDATIONS',
+  title: '音名与钢琴键盘',
+  subtitle: '先认识七个名字，再让它们在键盘上各就各位',
+  summary: '认识 C、D、E、F、G、A、B 七个字母音名和对应唱名，找到它们在钢琴白键上循环排列的规律。',
+  prerequisites: [],
+  difficulty: '入门',
+  durationMin: 12,
+  objectives: [
+    '说出七个字母音名以及对应的唱名 Do–Si',
+    '在钢琴上找到中央 C（C4）和其他任意一个白键的音名',
+    '理解八度循环：七个音名会不断重复',
+  ],
+  keywords: ['字母音名', '唱名', '中央 C', '八度循环'],
+  reviewTags: ['音名顺序', '白键定位', '中央 C'],
+  animation: { type: 'noteNames', caption: '七个音名依次在键盘上亮起' },
+  audioExample: {
+    description: '从中央 C 开始，听一遍 C 到 B 的上行音阶',
+    groups: [
+      { label: 'C 到 B 上行', notes: ['C4', 'D4', 'E4', 'F4', 'G4', 'A4', 'B4', 'C5'], style: 'sequence', noteMs: 430 },
+    ],
+  },
+  interactive: {
+    type: 'noteFinder',
+    title: '在钢琴上找音名',
+    description: '按提示依次找出七个白键。点对时钢琴会发声，并告诉你它的唱名。',
+    tool: 'piano',
+    toolLabel: '在虚拟钢琴中打开',
+  },
+  quiz: [
+    {
+      id: 'l1-q1',
+      type: 'choice',
+      prompt: '钢琴上的黑键按“两枚一组、三枚一组”交替排列。两枚黑键左边紧挨着的白键是哪个音？',
+      options: ['C（Do）', 'D（Re）', 'F（Fa）', 'G（Sol）'],
+      answer: 0,
+      explanation: '两枚黑键左边的白键是 C（Do）；被两枚黑键夹在中间的是 D（Re）。把这两枚黑键当作地标，就能很快定位 C。',
+    },
+    {
+      id: 'l1-q2',
+      type: 'choice',
+      prompt: '字母音名 G 对应的唱名是？',
+      options: ['Fa', 'Sol', 'La', 'Si'],
+      answer: 1,
+      explanation: '七个音的对应关系是 C=Do、D=Re、E=Mi、F=Fa、G=Sol、A=La、B=Si。',
+    },
+    {
+      id: 'l1-q3',
+      type: 'choice',
+      prompt: '从 C4 到 B4，一共经过几个不同的字母音名？',
+      options: ['5 个', '6 个', '7 个', '8 个'],
+      answer: 2,
+      explanation: '一个八度里有 7 个不同的音名：C、D、E、F、G、A、B。到下一个 C 时音名开始重复，但音高更高。',
+    },
+    {
+      id: 'l1-q4',
+      type: 'piano',
+      prompt: '请在钢琴上找到 C（Do）。',
+      targetPc: 0,
+      targetName: 'C',
+      targetLabel: 'C（Do）',
+      explanation: 'C 位于两枚黑键的左边。无论点在哪个八度，只要音名是 C 就正确。',
+    },
+    {
+      id: 'l1-q5',
+      type: 'piano',
+      prompt: '请在钢琴上找到 E（Mi）。',
+      targetPc: 4,
+      targetName: 'E',
+      targetLabel: 'E（Mi）',
+      explanation: 'E 位于两枚黑键的右边，紧挨着 D；它和右边的 F 之间没有黑键。',
+    },
+  ],
+  unlock: { type: 'none' },
+  task: '在钢琴上从 C 弹到 B，再回到 C，一边弹一边大声念出每个音的唱名。',
+  taskHint: '可以打开虚拟钢琴，或者直接使用页面上的交互键盘。',
+}
+
+音乐里的音名并不复杂：只需要记住 **C、D、E、F、G、A、B** 七个字母。它们像星期一到星期日一样循环出现，第七个之后又是新的 C——只是高了一个**八度**。
+
+<Callout title="字母音名与唱名">
+  C = Do、D = Re、E = Mi、F = Fa、G = Sol、A = La、B = Si。本站以字母音名为主，唱名作为辅助，首次见面时把两套叫法一起记住。
+</Callout>
+
+### 黑键帮我们定位白键
+
+钢琴的黑键按“**两枚一组、三枚一组**”交替排列，像键盘上的地标：
+
+- 两枚黑键**左边**的白键永远是 **C**（Do）；被两枚黑键夹在中间的是 D（Re），右边是 E（Mi）。
+- 三枚黑键左边的白键是 **F**（Fa），向右依次是 G（Sol）、A（La）、B（Si）；B 的右边又是下一组的 C。
+
+所以只要找到“两枚黑键左边的白键”，你就找到了 C，其余音名顺着白键数下去即可。
+
+### 中央 C 与八度
+
+钢琴上有很多个 C。我们把最中间、最常用来作为起点的那个 C 叫做**中央 C**，记作 **C4**。数字表示它所在的八度：C4 到 B4 是一个八度，再往右从 C5 开始是更高的八度，往左从 C3 开始是更低的八度。
+
+从任意一个 C 到下一个 C，白键一共经过 8 个音（包含首尾两个 C），这就是“八度”这个名字的由来：七个不同的音名完整地重复了一遍。
+
+### 现在动手
+
+点击下方的键盘，听一听每个白键的声音；也可以打开工具箱里的虚拟钢琴，用电脑键盘弹奏——A、W、S、E 等按键分别对应白键与黑键。

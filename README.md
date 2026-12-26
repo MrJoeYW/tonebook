@@ -1,0 +1,166 @@
+# 乐理手帖 · 交互式中文乐理学习网站 MVP
+
+把乐理，弹给你听。
+
+一个无需登录、使用浏览器本地保存进度的交互式中文乐理学习网站。包含 8 节原创课程、40 道即时反馈小练习、5 个交互工具，以及统一的乐理数据模型——同一组音会同时呈现在 SVG 钢琴、吉他指板、和弦卡片与五度圈上。
+
+## 快速开始
+
+环境要求：Node.js 20+（当前使用 Node 26 开发验证）。
+
+```bash
+npm install
+npm run dev        # 启动开发服务器，默认 http://localhost:5173
+npm run build      # 类型检查并构建生产版本到 dist/
+npm run preview    # 本地预览生产构建
+npm test           # 运行 Vitest 测试（54 个用例）
+npm run typecheck  # 仅运行 TypeScript 类型检查
+```
+
+## 已实现的功能
+
+### 学习路径（8 节原创课程 / 4 个模块）
+
+| 模块 | 课程 | 核心内容 |
+| --- | --- | --- |
+| 准备篇 | 01 音名与钢琴键盘 | 七个字母音名、唱名、黑键分组、中央 C、八度循环 |
+| 准备篇 | 02 半音、全音与吉他指板 | 半音与全音、E–F / B–C 自然半音、标准调弦 E A D G B E |
+| 旋律篇 | 03 音程 | 半音数与度数、大二度、小三度、大三度、纯四度、纯五度、纯八度 |
+| 旋律篇 | 04 大调、小调与级数 | 全全半公式、1–7 级与级数名称、关系大小调、D 大调 |
+| 和弦篇 | 05 三和弦 | 根音 + 三度音 + 五度音、大小三和弦、C / G / Am / F |
+| 和弦篇 | 06 和弦进行 | C 大调七个调内三和弦、I–V–vi–IV、I–IV–V–I、vi–IV–I–V、移调 |
+| 进阶篇 | 07 五度圈 | 顺逆时针关系、调号与升降号顺序、等音调、关系小调、邻居调 |
+| 进阶篇 | 08 七和弦、转位和基础调式 | maj7 / 7 / m7 / m7♭5、根音与低音、四种低音位置、七种教会调式 |
+
+每节课都按固定流程呈现：
+
+1. **先理解**：MDX 编写的原创讲解（标题、列表、表格、提示框）。
+2. **看动画，听一听**：按步骤播放的原创 SVG 动画 + “听一听”音频示例（带当前播放组提示）。
+3. **动手试试**：可点击的钢琴、吉他指板或五度圈，全部共享同一组音。
+4. **小练习**：每题作答后立即显示对错、正确答案与具体解析；答对 60% 通过并解锁下一课；结束后逐题回顾。
+5. **课后任务**：可勾选完成的动手练习。
+
+### 工具箱（5 个独立工具）
+
+- **虚拟钢琴** `/tools/piano`：C3–C6 SVG 钢琴，支持鼠标点击、电脑键盘（`A W S E D F T G Y H U J K`，`Z / X` 切换八度）、文字模式切换，显示最近弹奏的音名、唱名与频率；从课程跳转时会保留和弦 / 音阶高亮。
+- **吉他指板** `/tools/fretboard`：标准调弦 0–12 品；支持音阶（12 种）、和弦（8 种性质）、单音三种模式；圆点可切换“音名 / 音级（角色）”；点击任意弦品发声并显示弦号、品位、音名与角色。
+- **和弦探索器** `/tools/chords`：12 个根音、8 种三 / 七和弦性质、最多 4 种低音位置（转位）；钢琴与指板同步显示；URL 查询参数与工具设置都会保留当前和弦。
+- **五度圈** `/tools/circle`：可点击的 SVG 圆盘，支持方向键旋转；切换大调 / 关系小调、F♯ / G♭ 等音调；同步更新调号、相邻调、音阶与七个调内三和弦，并可播放音阶与 I–IV–V–I。
+- **音程与听音练习** `/tools/ear-training`：包含“音程对照”（与第 3 课相同的音程探索器）与“听音练习”（随机先后 / 同时播放两个音，从六个常用音程中选择；记录连对、最佳连对、正确率，并可重置统计）。
+
+### 联动、进度与记录
+
+- **课程 ↔ 工具联动**：交互区里的“在…中打开”会把当前和弦、音阶、单音、调或标签页编码进 URL；从课程打开工具时保存滚动位置，点击“返回第 N 课”会**立即**回到离开时的位置，交互区选择通过 `sessionStorage` 保留。
+- **学习进度**：课程访问、最好成绩、尝试次数、课后任务勾选、错题本、听音统计与工具设置均保存在 `localStorage`（键 `yueli-shoutie:progress:v1`）；损坏的数据会被安全回退为空进度。
+- **解锁规则**：第 1 课默认开放，之后每课需完成前置课程的小练习（≥60%）；首页显示总体进度、可继续的下一课、各课状态与错题本。
+- **首页学习记录**：展示最近错题（题干、你的答案、正确答案、解析）与听音练习统计，可清空错题本。
+
+### 可访问性与交互细节
+
+- 钢琴、吉他指板、五度圈都实现了 roving tabindex：`Tab` 进入后可聚焦一个键 / 位置 / 调，再用方向键移动，`Enter` / 空格触发。
+- 所有按钮与表单控件保留可见的 `:focus-visible` 焦点样式；页面提供“跳到主要内容”链接。
+- 动画与自动轮播尊重 `prefers-reduced-motion`；音频示例与练习反馈使用 `aria-live` 区域。
+- 响应式重点适配桌面与平板横屏（1440 / 1024），并保证 768 与 390 宽度下无页面横向溢出；钢琴按比例缩放，指板在窄屏使用内部横向滚动并显示提示，音名保持清晰。
+- 颜色不是唯一信息载体：琴键、圆点、和弦卡片都同时带文字、音级或角色标签。
+
+## 统一音乐数据模型与配色
+
+`src/music/` 是唯一的乐理计算层，所有界面只消费它的结果：
+
+- `pitch.ts`：音名拼写、唱名、MIDI、频率、等音处理。
+- `roles.ts`：`DegreeRole`（根音 / 三度 / 五度 / 七度 / 扩展音 / 非和弦音）、固定配色与 `NoteRole`。
+- `intervals.ts`：音程名称、半音数、按“音程家族”分类的颜色。
+- `chords.ts` / `scales.ts` / `diatonic.ts` / `circle.ts` / `fretboard.ts`：基于 `tonal` 计算和弦、转位、音阶、调式、调内三和弦、五度圈与指板位置。
+- `model.ts`：`HarmonySelection` 把“一组音”统一描述为：根音、名称与符号、`NoteRole[]`、低音 / 转位信息、排列（含八度与 MIDI）、公式与说明。钢琴、指板、和弦卡片、五度圈与播放序列都从同一个 `HarmonySelection` 派生。
+
+固定角色配色（定义于 `src/music/roles.ts`，钢琴、指板、图例与五度圈共用）：
+
+| 角色 | 颜色 | 浅色底 |
+| --- | --- | --- |
+| 根音 root | `#C2410C` | `#FFE4D1` |
+| 三度 third | `#BE185D` | `#FFE0EB` |
+| 五度 fifth | `#1D5FBF` | `#DCE9FF` |
+| 七度 seventh | `#5B36C4` | `#E9E2FF` |
+| 扩展音 extension | `#0A7E63` | `#D6F3EA` |
+| 非和弦音 nonChord | `#7A6F63` | `#ECE5DA` |
+
+## 目录结构
+
+```text
+src/
+  App.tsx                 路由（HashRouter）与滚动管理
+  main.tsx                入口、字体与全局样式
+  content/
+    lessons/*.mdx         8 节课程的原创正文与 meta 数据
+    index.ts              课程注册、模块分组、前后课与解锁文案
+    types.ts              课程 / 题目 / 动画 / 交互类型
+    tools.ts, progressions.ts
+  music/                  统一乐理引擎（含 __tests__/music.test.ts）
+  audio/
+    engine.ts             Web Audio API 合成引擎（钢琴 / 吉他两种音色，无采样文件）
+    playExample.ts        按组排程播放课程音频示例
+  progress/
+    store.ts              localStorage 持久化（订阅式外部 store）
+    logic.ts              解锁与完成状态
+    useProgress.ts, useToolSetting.ts
+  components/
+    Piano.tsx, Fretboard.tsx, CircleWheel.tsx, HarmonyBoard.tsx
+    LessonAnimation.tsx   8 种步骤化 SVG 动画
+    LessonInteractive.tsx 按课程数据分发到 8 个交互组件
+    Quiz.tsx, ListenButton.tsx, RoleLegend.tsx, Layout.tsx, Icon.tsx, ToolCard.tsx
+    interactive/          NoteFinder, SemitoneLab, IntervalBuilder, ScaleExplorer,
+                          TriadBuilder, ProgressionPlayer, CircleExplorer, AdvancedLab
+    tools/                PianoTool, FretboardTool, ChordExplorerTool, EarTrainer, EarTrainingTool
+  pages/                  HomePage, LessonPage, ToolsHubPage, ToolPage, NotFoundPage
+  styles/                 tokens / layout / lesson / instruments / interactive / tools / responsive
+  lib/                    hooks（标题、减少动态效果、session 状态、步骤轮播等）与联动参数
+  test/setup.ts           Vitest + Testing Library 配置
+```
+
+## 测试
+
+`npm test` 运行 54 个自动化用例，覆盖[初版方案](docs/archive/初版方案.md)中的验收点：
+
+- **乐理计算**（`src/music/__tests__/music.test.ts`）
+  - C 大三和弦 = C–E–G；A 小三和弦 = A–C–E；角色与音程标签正确。
+  - 大三度 / 小三度半音数（tonal 与本站音程表一致）。
+  - 五度圈顺逆时针邻居调、调号数量与顺序、F♯ / G♭ 等音调。
+  - 转位后的根音、低音与实际排列（MIDI）区分；根音与构成音不变。
+  - 音阶公式、调内三和弦、调式特征音、指板位置与标准调弦。
+- **进度存储**（`src/progress/__tests__/store.test.ts`）
+  - 60% 通过线、解锁链、最好成绩、任务勾选、错题去重与上限、听音统计、工具设置。
+  - 重新加载模块模拟刷新后进度仍在；损坏的 localStorage 数据不会导致崩溃。
+- **交互与联动**（`src/components/__tests__/instruments.test.tsx`、`src/components/tools/__tests__/tools.test.tsx`、`src/pages/__tests__/pages.test.tsx`）
+  - 点击钢琴键 / 吉他品位显示音名与唱名 / 弦品音名，并回调正确数据。
+  - 三和弦搭建台、音阶探索器、和弦进行、进阶实验室中钢琴与指板同步。
+  - 五度圈切换调后调号、音阶、和弦列表同步更新；关系小调与等音调切换。
+  - 答错小练习或听音题时显示具体原因并写入错题本；未通过可重试；通过后解锁下一课并显示结果回顾。
+  - 未解锁课程显示锁定说明，通过前置课程后自动解锁。
+  - 从课程打开工具保留当前和弦，返回时恢复滚动位置；刷新后进度仍在。
+  - 虚拟钢琴电脑键盘输入、指板点击与角色切换、和弦探索器转位、听音练习先播放后作答。
+
+此外在真实 Chrome 中验证了键盘焦点移动、SVG 命中区域、返回课程滚动恢复、音频状态切换以及 1440 / 1024 / 768 / 390 视口无页面横向溢出。
+
+## 默认决策与首版范围
+
+遵循[《初版方案》](docs/archive/初版方案.md)的默认决策：
+
+- 课程正文全部原创重写；Musicca、MusicTheory.net、Teoria 与自由派音乐理论仅作为课程结构与交互设计参考，未复制正文、图片、音频或播放器。
+- 主色角色体系固定；字母音名为主、唱名为辅；桌面和平板横屏优先，同时保证手机可用。
+- 首版**不包含**：麦克风识别、MIDI 输入、云端账户、社交排行榜、教师后台、用户上传课程、真实乐器采样、完整爵士 / 古典理论库。
+- 音频为 Web Audio API 实时合成（三角波 / 正弦波 / 锯齿波 + 包络与滤波），不依赖采样文件；首次点击后解锁音频上下文。
+- 课程解锁以“完成前置课程小练习”为依据；错题与进度只保存在当前浏览器，清除浏览器数据会一并清除。
+
+## 文档
+
+- [项目文档索引](docs/README.md)
+- [当前方案（v2）：节奏篇与 Tauri 移动客户端](docs/方案-v2.md)
+- [初版方案（归档）](docs/archive/初版方案.md)
+
+## 依赖与许可说明
+
+- `tonal`（MIT）：音名、音程、和弦、音阶与调性计算。
+- `react` / `react-dom` / `react-router-dom`（MIT）。
+- `@mdx-js/rollup`、`remark-gfm`（MIT）：课程 MDX 正文与表格支持。
+- `@fontsource-variable/fraunces`、`@fontsource-variable/manrope`（SIL OFL 1.1）：本地打包的拉丁字母与数字字体；中文使用系统字体回退。
+- 开发与测试：`vite`、`typescript`、`vitest`、`jsdom`、`@testing-library/*`。

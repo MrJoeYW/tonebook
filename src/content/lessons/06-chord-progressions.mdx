@@ -1,0 +1,122 @@
+export const meta = {
+  id: 'lesson-6',
+  slug: 'chord-progressions',
+  number: 6,
+  module: '和弦篇',
+  moduleEn: 'HARMONY',
+  title: '和弦进行',
+  subtitle: '把和弦串成一句话：I–V–vi–IV',
+  summary: '用级数理解和弦进行，掌握 C 大调的七个调内三和弦，并把常见进行整体移到其他调。',
+  prerequisites: ['lesson-5'],
+  difficulty: '基础',
+  durationMin: 18,
+  objectives: [
+    '列出 C 大调的七个调内三和弦及级数',
+    '说出 I–V–vi–IV、I–IV–V–I、vi–IV–I–V 的和弦组成',
+    '把同一进行移到另一个调，如 G 大调',
+  ],
+  keywords: ['和弦进行', '级数', '调内和弦', 'I–V–vi–IV', '移调'],
+  reviewTags: ['级数和弦', '流行四和弦', 'I–IV–V–I', '移调'],
+  animation: { type: 'progression', caption: 'I–V–vi–IV 在四个和弦之间循环' },
+  audioExample: {
+    description: 'C 大调先弹 I–V–vi–IV，再弹 I–IV–V–I，每个和弦同时按下',
+    groups: [
+      { label: 'I 级：C（C–E–G）', notes: ['C4', 'E4', 'G4'], style: 'chord', holdSeconds: 1.1 },
+      { label: 'V 级：G（G–B–D）', notes: ['G3', 'B3', 'D4'], style: 'chord', holdSeconds: 1.1 },
+      { label: 'vi 级：Am（A–C–E）', notes: ['A3', 'C4', 'E4'], style: 'chord', holdSeconds: 1.1 },
+      { label: 'IV 级：F（F–A–C）', notes: ['F3', 'A3', 'C4'], style: 'chord', holdSeconds: 1.3 },
+      { label: 'I 级：C（C–E–G）', notes: ['C4', 'E4', 'G4'], style: 'chord', holdSeconds: 1.1 },
+      { label: 'IV 级：F（F–A–C）', notes: ['F3', 'A3', 'C4'], style: 'chord', holdSeconds: 1.1 },
+      { label: 'V 级：G（G–B–D）', notes: ['G3', 'B3', 'D4'], style: 'chord', holdSeconds: 1.1 },
+      { label: 'I 级：C（C–E–G）', notes: ['C4', 'E4', 'G4'], style: 'chord', holdSeconds: 1.4 },
+    ],
+  },
+  interactive: {
+    type: 'progressionPlayer',
+    title: '和弦进行播放台',
+    description: '选一个调和一个进行，点击和弦卡片查看钢琴与指板，再按播放键听完整的循环。',
+    tool: 'chords',
+    toolLabel: '在和弦探索器中打开当前和弦',
+  },
+  quiz: [
+    {
+      id: 'l6-q1',
+      type: 'choice',
+      prompt: '在 C 大调中，IV 级和弦是？',
+      options: ['Dm', 'F 大三和弦', 'G 大三和弦', 'Am'],
+      answer: 1,
+      explanation: 'C 大调音阶第 4 级是 F，在 F 上叠三度得到 F–A–C，是 F 大三和弦，级数记作 IV。',
+    },
+    {
+      id: 'l6-q2',
+      type: 'choice',
+      prompt: 'C 大调中，Am 是第几级和弦？',
+      options: ['ii 级', 'iii 级', 'V 级', 'vi 级'],
+      answer: 3,
+      explanation: 'C 大调的第 6 级是 A，在 A 上叠出的三和弦是 A–C–E，即 Am，记作 vi。它是主和弦 C 的关系小调主和弦。',
+    },
+    {
+      id: 'l6-q3',
+      type: 'choice',
+      prompt: '进行 I–V–vi–IV 在 C 大调中对应哪一组和弦？',
+      options: ['C–F–G–C', 'C–G–Am–F', 'Am–F–C–G', 'C–Am–F–G'],
+      answer: 1,
+      explanation: 'I = C，V = G，vi = Am，IV = F，所以 C 大调的 I–V–vi–IV 就是 C–G–Am–F。',
+    },
+    {
+      id: 'l6-q4',
+      type: 'choice',
+      prompt: '把 I–V–vi–IV 移到 G 大调，应该弹哪一组和弦？',
+      options: ['G–D–Em–C', 'G–C–D–Em', 'G–Em–C–D', 'D–G–Em–C'],
+      answer: 0,
+      explanation: 'G 大调的 I 是 G，V 是 D，vi 是 Em，IV 是 C，所以是 G–D–Em–C。级数不变，和弦整体移到了新的调。',
+    },
+    {
+      id: 'l6-q5',
+      type: 'choice',
+      prompt: '为什么 I–V–vi–IV 听起来既有循环感又有对比？',
+      options: ['因为四个和弦都是小三和弦', '因为它只使用调外音，制造紧张', '因为它在稳定（I）、张力（V）、小调色彩（vi）与回归（IV）之间轮转', '因为它必须从属和弦开始'],
+      answer: 2,
+      explanation: 'I 稳定，V 带有回到主和弦的张力，vi 带来关系小调的色彩对比，IV 又把音乐温柔地引回循环的开头。四个和弦都来自同一调内，并不包含调外音。',
+    },
+  ],
+  unlock: { type: 'lessons', lessonIds: ['lesson-5'] },
+  task: '用 I–V–vi–IV 在 C 大调弹一遍，再移到 G 大调弹一遍，比较两个调的“颜色”。',
+  taskHint: 'G 大调的 I–V–vi–IV 是 G–D–Em–C。可以先在播放台里听，再自己动手弹。',
+}
+
+单个和弦像一种颜色，几个和弦按顺序出现，就成了有方向感的**和弦进行**。流行歌里大量听感相似的段落，其实反复使用着少数几种进行。
+
+### 用级数给和弦编号
+
+在 C 大调里，把每个音级上“叠两个三度”就能得到调内的七个三和弦：
+
+| 级数 | 和弦 | 组成音 | 性质 |
+| --- | --- | --- | --- |
+| I | C | C–E–G | 大三和弦 |
+| ii | Dm | D–F–A | 小三和弦 |
+| iii | Em | E–G–B | 小三和弦 |
+| IV | F | F–A–C | 大三和弦 |
+| V | G | G–B–D | 大三和弦 |
+| vi | Am | A–C–E | 小三和弦 |
+| vii° | Bdim | B–D–F | 减三和弦 |
+
+罗马数字的大小写表示性质：大写是大三和弦，小写是小三和弦，右上角的小圆圈表示减三和弦。级数最大的好处是**可以整体搬家**：把 I–V–vi–IV 放到 G 大调，就变成 G–D–Em–C，和弦之间的关系一模一样，只是整体换了调。
+
+### 三个常听到的进行
+
+- **I–V–vi–IV**（C 大调：C–G–Am–F）：流行音乐里最常见的“四和弦循环”。从稳定的 I 出发，到带张力的 V，落到关系小调的 vi 带来对比，再由 IV 把人带回开头。
+- **I–IV–V–I**（C–F–G–C）：最短的“出发—张力—回家”。很多民歌、儿歌和早期摇滚都建立在它之上。
+- **vi–IV–I–V**（Am–F–C–G）：从关系小调开始，情绪更内敛，同样可以无限循环。
+
+### 为什么听起来“对”？
+
+因为调内和弦共享同一组音，而不同级数承担着不同的任务：I 稳定，IV 温和地离开，V 有回到 I 的强烈倾向，vi 是主和弦的“替身”。当这些角色按顺序出现，我们的耳朵就会感到既熟悉又有方向。
+
+<Callout title="听一听">
+  音频会先弹 I–V–vi–IV，再弹 I–IV–V–I，每个和弦都同时按下。留意哪一个和弦让你最想“回到开头”。
+</Callout>
+
+### 现在动手
+
+在下面选择一个调和一个进行，点击和弦卡片看它在钢琴与指板上的位置，再按“播放进行”听完整的循环。试着把同一个进行从 C 大调搬到 G 大调，听听它们是不是“同一句话，不同的音高”。

@@ -1,0 +1,10 @@
+node_modules/
+dist/
+dist-ssr/
+*.local
+.vite/
+coverage/
+test-results.json
+*.tsbuildinfo
+.DS_Store
+Thumbs.db

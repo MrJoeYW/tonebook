@@ -1,0 +1,134 @@
+export const meta = {
+  id: 'lesson-8',
+  slug: 'sevenths-inversions-modes',
+  number: 8,
+  module: '进阶篇',
+  moduleEn: 'ADVANCED',
+  title: '七和弦、转位和基础调式',
+  subtitle: '再叠一个三度，再换一个起点',
+  summary: '认识四种常用七和弦，区分根音与低音、理解转位，并以 C 大调为例初识七种教会调式。',
+  prerequisites: ['lesson-5'],
+  difficulty: '进阶',
+  durationMin: 22,
+  objectives: [
+    '说出 maj7、7、m7、m7♭5 的构成与听感差别',
+    '区分根音与低音，判断和弦处于哪一转位',
+    '说出七种教会调式的名称，并记住多利亚、利底亚、混合利底亚的特征',
+  ],
+  keywords: ['七和弦', '转位', '低音', '根音', '教会调式'],
+  reviewTags: ['Cmaj7', 'C7', '转位', '根音与低音', '多利亚', '混合利底亚'],
+  animation: { type: 'seventh', caption: '从 Cmaj7 出发，把低音依次换成三度、五度、七度音' },
+  audioExample: {
+    description: '先比较 Cmaj7、C7、Cm7 的色彩，再听 Cmaj7 的第一转位与两种调式',
+    groups: [
+      { label: 'Cmaj7：C–E–G–B', notes: ['C4', 'E4', 'G4', 'B4'], style: 'chord', holdSeconds: 1.4 },
+      { label: 'C7：C–E–G–B♭', notes: ['C4', 'E4', 'G4', 'Bb4'], style: 'chord', holdSeconds: 1.4 },
+      { label: 'Cm7：C–E♭–G–B♭', notes: ['C4', 'Eb4', 'G4', 'Bb4'], style: 'chord', holdSeconds: 1.4 },
+      { label: 'Cmaj7 第一转位：E–G–B–C', notes: ['E4', 'G4', 'B4', 'C5'], style: 'chord', holdSeconds: 1.4 },
+      { label: 'D 多利亚：D–E–F–G–A–B–C', notes: ['D4', 'E4', 'F4', 'G4', 'A4', 'B4', 'C5', 'D5'], style: 'sequence', noteMs: 320 },
+      { label: 'G 混合利底亚：G–A–B–C–D–E–F', notes: ['G4', 'A4', 'B4', 'C5', 'D5', 'E5', 'F5', 'G5'], style: 'sequence', noteMs: 320 },
+    ],
+  },
+  interactive: {
+    type: 'advancedLab',
+    title: '进阶实验室',
+    description: '在“七和弦与转位”里切换性质与低音位置，在“基础调式”里切换七种调式，钢琴与指板始终同步。',
+    tool: 'chords',
+    toolLabel: '在和弦探索器中打开当前和弦',
+  },
+  quiz: [
+    {
+      id: 'l8-q1',
+      type: 'choice',
+      prompt: '与 C 大三和弦 C–E–G 相比，Cmaj7 多了哪个音？',
+      options: ['A', 'B♭', 'B', 'D'],
+      answer: 2,
+      explanation: 'Cmaj7 是 C–E–G–B，比 C 大三和弦多了一个大七度音 B。若把 B 降成 B♭，就变成属七和弦 C7。',
+    },
+    {
+      id: 'l8-q2',
+      type: 'choice',
+      prompt: 'C7（属七和弦）的七度音是？',
+      options: ['B', 'B♭', 'A', 'A♭'],
+      answer: 1,
+      explanation: 'C7 = C–E–G–B♭，七度音是 B♭。根音 C 到 B♭ 相距 10 个半音，是小七度；C 到 B 是 11 个半音，大七度，Cmaj7 使用的就是后者。',
+    },
+    {
+      id: 'l8-q3',
+      type: 'choice',
+      prompt: '以三度音为最低音的转位叫什么？',
+      options: ['原位', '第一转位', '第二转位', '第三转位'],
+      answer: 1,
+      explanation: '根音在最低音是原位，三度音在最低音是第一转位，五度音在最低音是第二转位，七度音在最低音是第三转位。以 C 大三和弦为例，第一转位是 E–G–C。',
+    },
+    {
+      id: 'l8-q4',
+      type: 'choice',
+      prompt: 'D 多利亚（Dorian）调式来自哪个大调音阶？',
+      options: ['D 大调', 'G 大调', 'C 大调', 'F 大调'],
+      answer: 2,
+      explanation: 'D 多利亚的音是 D–E–F–G–A–B–C，全部属于 C 大调，所以它来自 C 大调的第 2 级。它像 D 自然小调，但六级音是 B 而不是 B♭。',
+    },
+    {
+      id: 'l8-q5',
+      type: 'choice',
+      prompt: 'Cmaj7 的第三转位（最低音是 B）是哪一组音？',
+      options: ['C–E–G–B', 'E–G–B–C', 'G–B–C–E', 'B–C–E–G'],
+      answer: 3,
+      explanation: '七和弦的第三转位以七度音为最低音。Cmaj7 的七度音是 B，其余和弦音 C、E、G 依次排在它上面，所以是 B–C–E–G。',
+    },
+  ],
+  unlock: { type: 'lessons', lessonIds: ['lesson-7'] },
+  task: '在钢琴上弹 Cmaj7 的四种位置：C–E–G–B、E–G–B–C、G–B–C–E、B–C–E–G，并指出每一次的低音是哪个和弦音。',
+  taskHint: '可以在上面的“进阶实验室”里选择 Cmaj7，再依次切换原位、第一、第二、第三转位来核对。',
+}
+
+走到这里，三和弦与常见进行已经够你伴奏很多歌了。最后这一课，我们把和弦再往上叠一层，并把音阶换几个起点，看看颜色会怎样改变。
+
+### 七和弦：再叠一个三度
+
+在三和弦的上面再加一个三度音，就得到**七和弦**——第四个音与根音相距七度。最常用的四个是：
+
+| 和弦 | 符号 | 组成音（以 C 为根音） | 与三和弦的关系 |
+| --- | --- | --- | --- |
+| 大七和弦 | Cmaj7 | C–E–G–B | 大三和弦 + 大七度 |
+| 属七和弦 | C7 | C–E–G–B♭ | 大三和弦 + 小七度 |
+| 小七和弦 | Cm7 | C–E♭–G–B♭ | 小三和弦 + 小七度 |
+| 半减七和弦 | Cm7♭5 | C–E♭–G♭–B♭ | 减三和弦 + 小七度 |
+
+注意 **Cmaj7 和 C7 只差一个音**：B 变成 B♭，听感立刻从“通透”变成“紧张、想解决”。这也是属七和弦总想走向主和弦的原因。
+
+### 转位：换一个低音，不换和弦身份
+
+和弦里的音可以重新排列。**最低的那个音**叫低音，它不一定是根音：
+
+- **原位**：根音在最低音，例如 C–E–G（C 和弦）。
+- **第一转位**：三度音在最低音，例如 E–G–C。
+- **第二转位**：五度音在最低音，例如 G–C–E。
+- 七和弦还多一个**第三转位**：七度音在最低音，例如 Cmaj7 的 B–C–E–G。
+
+关键区别是：**根音**决定和弦叫什么，**低音**决定它在哪一转位。Cmaj7 不论怎么转，根音始终是 C；用 E 做低音时，它叫“Cmaj7 的第一转位”，也可以写成斜线和弦 **Cmaj7/E**。
+
+### 基础调式：同一组音，不同的家
+
+最后，把 C 大调的七个音轮流当作起点，就得到七种**教会调式**：
+
+| 调式 | 来自 C 大调第几级 | 以 C 大调为例 | 一句话印象 |
+| --- | --- | --- | --- |
+| 伊奥尼亚 Ionian | 第 1 级 | C–D–E–F–G–A–B | 就是大调，明亮稳定 |
+| 多利亚 Dorian | 第 2 级 | D–E–F–G–A–B–C | 小调色彩，但六级音不降，更开阔 |
+| 弗里几亚 Phrygian | 第 3 级 | E–F–G–A–B–C–D | 从半音开始，异域色彩 |
+| 利底亚 Lydian | 第 4 级 | F–G–A–B–C–D–E | 四级音升高，梦幻明亮 |
+| 混合利底亚 Mixolydian | 第 5 级 | G–A–B–C–D–E–F | 大调色彩，七级音降低，带蓝调与民谣感 |
+| 爱奥利亚 Aeolian | 第 6 级 | A–B–C–D–E–F–G | 就是自然小调 |
+| 洛克里亚 Locrian | 第 7 级 | B–C–D–E–F–G–A | 五级音降低，最不稳定 |
+
+这些调式使用的音和 C 大调完全一样，但“家”变了，色彩也就跟着变。先记住三个最有辨识度的：**多利亚的升高六级、利底亚的升高四级、混合利底亚的降低七级**。
+
+<Callout title="首版到此为止">
+  七和弦、转位与调式各只打开了第一扇门。等这些声音在你耳朵里扎了根，再进入爵士与古典的更深理论也不迟。
+</Callout>
+
+### 现在动手
+
+在下面的实验室里切换七和弦的性质与转位，看看“根音”和“低音”如何分开；再切到调式标签，听听同一组音换了起点之后的颜色，别忘了留意被标为“特征音”的那一级。

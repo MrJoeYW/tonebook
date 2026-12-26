@@ -1,0 +1,251 @@
+import { afterEach, describe, expect, it } from 'vitest'
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { MemoryRouter, Route, Routes } from 'react-router-dom'
+import { AppRoutes } from '../../App'
+import { Quiz } from '../../components/Quiz'
+import { lessons } from '../../content'
+import { STORAGE_KEY, getProgress, recordMistake, recordQuizAttempt } from '../../progress/store'
+import { HomePage } from '../HomePage'
+import { LessonPage } from '../LessonPage'
+
+afterEach(() => {
+  Object.defineProperty(window, 'scrollY', { value: 0, configurable: true, writable: true })
+})
+
+function renderLesson(lessonId: string) {
+  return render(
+    <MemoryRouter initialEntries={[`/lesson/${lessonId}`]}>
+      <Routes>
+        <Route path="/lesson/:lessonId" element={<LessonPage />} />
+        <Route path="/" element={<div>home</div>} />
+      </Routes>
+    </MemoryRouter>,
+  )
+}
+
+describe('课程小练习', () => {
+  it('即时反馈给出具体原因；通过 60% 后记录成绩、写入本地并解锁下一课', () => {
+    render(
+      <MemoryRouter>
+        <Quiz lesson={lessons[0]} nextLesson={{ id: 'lesson-2', number: 2, title: '半音、全音与吉他指板' }} />
+      </MemoryRouter>,
+    )
+
+    // 第 1 题故意答错（正确选项为 A）
+    fireEvent.click(screen.getByTestId('quiz-option-1'))
+    const feedback = screen.getByTestId('quiz-feedback')
+    expect(feedback).toHaveTextContent('回答错误')
+    expect(feedback).toHaveTextContent('正确答案是')
+    expect(feedback).toHaveTextContent('两枚黑键左边的白键是 C（Do）')
+    expect(screen.getByTestId('quiz-option-0')).toHaveClass('is-correct')
+    expect(screen.getByTestId('quiz-option-1')).toHaveClass('is-wrong')
+    expect(getProgress().mistakes[0]).toMatchObject({
+      source: 'lesson',
+      lessonId: 'lesson-1',
+      questionId: 'l1-q1',
+      chosen: 'D（Re）',
+      correct: 'C（Do）',
+    })
+
+    // 第 2 题答对
+    fireEvent.click(screen.getByTestId('quiz-next'))
+    expect(screen.getByText(/第 2 \/ 5 题/)).toBeInTheDocument()
+    fireEvent.click(screen.getByTestId('quiz-option-1'))
+    expect(screen.getByTestId('quiz-feedback')).toHaveTextContent('回答正确')
+
+    // 第 3 题答对
+    fireEvent.click(screen.getByTestId('quiz-next'))
+    fireEvent.click(screen.getByTestId('quiz-option-2'))
+    expect(screen.getByTestId('quiz-feedback')).toHaveTextContent('回答正确')
+
+    // 第 4 题：在钢琴上点击 C
+    fireEvent.click(screen.getByTestId('quiz-next'))
+    fireEvent.click(within(screen.getByTestId('quiz-piano')).getByTestId('piano-key-60'))
+    expect(screen.getByTestId('quiz-feedback')).toHaveTextContent('回答正确')
+
+    // 第 5 题：在钢琴上点击 E
+    fireEvent.click(screen.getByTestId('quiz-next'))
+    fireEvent.click(within(screen.getByTestId('quiz-piano')).getByTestId('piano-key-64'))
+    expect(screen.getByTestId('quiz-feedback')).toHaveTextContent('回答正确')
+
+    // 查看结果
+    fireEvent.click(screen.getByTestId('quiz-next'))
+    expect(screen.getByTestId('quiz-result')).toBeInTheDocument()
+    expect(screen.getByTestId('quiz-result')).toHaveTextContent('练习通过')
+    expect(screen.getByTestId('result-heading')).toHaveTextContent('通过啦')
+    expect(screen.getByTestId('quiz-result')).toHaveTextContent('答对 4 / 5')
+    expect(screen.getByRole('link', { name: /进入第 2 课/ })).toHaveAttribute('href', '/lesson/lesson-2')
+
+    // 进度写入 store 与 localStorage
+    expect(getProgress().lessons['lesson-1']).toMatchObject({
+      completed: true,
+      bestScore: 80,
+      lastScore: 80,
+      attempts: 1,
+      totalQuestions: 5,
+    })
+    const saved = JSON.parse(window.localStorage.getItem(STORAGE_KEY) as string) as {
+      lessons: Record<string, { completed: boolean; bestScore: number }>
+    }
+    expect(saved.lessons['lesson-1'].completed).toBe(true)
+    expect(saved.lessons['lesson-1'].bestScore).toBe(80)
+
+    // 结果页逐题回顾，错题有你的答案、正确答案与具体解析
+    const reviewItems = document.querySelectorAll('.review-item')
+    expect(reviewItems).toHaveLength(5)
+    expect(reviewItems[0]).toHaveTextContent('回答错误')
+    expect(reviewItems[0]).toHaveTextContent('你的答案：D（Re）')
+    expect(reviewItems[0]).toHaveTextContent('正确答案：C（Do）')
+    expect(reviewItems[0]).toHaveTextContent('解析：')
+    expect(reviewItems[4]).toHaveTextContent('回答正确')
+  })
+
+  it('答错钢琴题会标出正确答案与错误原因；未达通过线可以再试一次', () => {
+    const shortLesson = { ...lessons[0], id: 'test-short', quiz: [lessons[0].quiz[3]] }
+    render(
+      <MemoryRouter>
+        <Quiz lesson={shortLesson} />
+      </MemoryRouter>,
+    )
+    fireEvent.click(within(screen.getByTestId('quiz-piano')).getByTestId('piano-key-62')) // D 而不是 C
+    const feedback = screen.getByTestId('quiz-feedback')
+    expect(feedback).toHaveTextContent('回答错误')
+    expect(feedback).toHaveTextContent('正确答案是 C（Do）')
+    expect(feedback).toHaveTextContent('无论点在哪个八度，只要音名是 C 就正确')
+    expect(screen.getByTestId('quiz-piano').querySelector('[data-note="C"][data-role="root"]')).not.toBeNull()
+
+    fireEvent.click(screen.getByTestId('quiz-next'))
+    expect(screen.getByTestId('result-heading')).toHaveTextContent('至少需要 1 题')
+    expect(getProgress().lessons['test-short'].completed).toBeFalsy()
+    expect(screen.queryByRole('link', { name: /进入第/ })).not.toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: /再试一次/ }))
+    expect(screen.getByTestId('quiz')).toBeInTheDocument()
+    expect(screen.getByTestId('quiz-piano')).toBeInTheDocument()
+    expect(screen.queryByTestId('quiz-feedback')).not.toBeInTheDocument()
+    expect(document.querySelectorAll('.review-item')).toHaveLength(0)
+  })
+})
+
+describe('课程页', () => {
+  it('按固定流程呈现五个部分，并记录访问与课后任务', () => {
+    renderLesson('lesson-1')
+    expect(screen.getByRole('heading', { level: 1, name: '音名与钢琴键盘' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: '先理解' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: '看动画，听一听' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: '动手试试' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: '小练习' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: '课后任务' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: '听一听' })).toBeInTheDocument()
+    expect(screen.getByTestId('notefinder-piano')).toBeInTheDocument()
+    expect(getProgress().lessons['lesson-1'].visited).toBe(true)
+
+    fireEvent.click(screen.getByTestId('task-toggle'))
+    expect(getProgress().lessons['lesson-1'].taskDone).toBe(true)
+    expect(screen.getByTestId('task-toggle')).toHaveTextContent('已完成这项练习')
+  })
+
+  it('未解锁课程显示锁定说明；通过前置课程小练习后自动解锁', () => {
+    renderLesson('lesson-2')
+    expect(screen.getByTestId('locked-panel')).toHaveTextContent('这一课还没有解锁')
+    expect(screen.getByTestId('locked-panel')).toHaveTextContent('第 1 课')
+    expect(screen.queryByRole('heading', { level: 1, name: '半音、全音与吉他指板' })).not.toBeInTheDocument()
+
+    act(() => {
+      recordQuizAttempt('lesson-1', { correct: 5, total: 5, passed: true })
+    })
+
+    expect(screen.queryByTestId('locked-panel')).not.toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: '半音、全音与吉他指板' })).toBeInTheDocument()
+    expect(screen.getByTestId('next-lesson-locked')).toHaveTextContent('完成本课小练习后解锁')
+  })
+
+  it('找不到的课程显示 404 面板', () => {
+    renderLesson('not-a-lesson')
+    expect(screen.getByRole('heading', { name: '这里没有可学习的内容' })).toBeInTheDocument()
+  })
+})
+
+describe('课程 ↔ 工具联动', () => {
+  it('从课程打开工具会保留当前和弦，返回时恢复课程滚动位置', async () => {
+    for (let i = 1; i <= 5; i += 1) {
+      recordQuizAttempt(`lesson-${i}`, { correct: 5, total: 5, passed: true })
+    }
+    Object.defineProperty(window, 'scrollY', { value: 420, configurable: true, writable: true })
+
+    render(
+      <MemoryRouter initialEntries={['/lesson/lesson-6']}>
+        <AppRoutes />
+      </MemoryRouter>,
+    )
+    expect(screen.getByRole('heading', { level: 1, name: '和弦进行' })).toBeInTheDocument()
+
+    // 切换为 G 大调，选择第三张卡片 Em，然后带着它去和弦探索器
+    fireEvent.click(screen.getByTestId('prog-key-G'))
+    fireEvent.click(screen.getByTestId('prog-card-2'))
+    expect(screen.getByTestId('prog-current')).toHaveTextContent('E 小三和弦')
+    fireEvent.click(screen.getByRole('button', { name: /在和弦探索器中打开当前和弦/ }))
+
+    expect(await screen.findByRole('heading', { level: 1, name: '和弦探索器' })).toBeInTheDocument()
+    expect(screen.getByTestId('chords-symbol')).toHaveTextContent('Em')
+    expect(screen.getByTestId('chords-label')).toHaveTextContent('E 小三和弦')
+
+    // 返回课程
+    const back = screen.getByTestId('back-to-lesson')
+    expect(back).toHaveTextContent('返回第 6 课')
+    fireEvent.click(back)
+    expect(await screen.findByRole('heading', { level: 1, name: '和弦进行' })).toBeInTheDocument()
+    await waitFor(() => expect(window.scrollTo).toHaveBeenCalledWith(0, 420))
+  })
+})
+
+describe('首页', () => {
+  it('展示总体进度、解锁状态与错题本', () => {
+    recordQuizAttempt('lesson-1', { correct: 5, total: 5, passed: true })
+    recordMistake({
+      source: 'lesson',
+      lessonId: 'lesson-1',
+      questionId: 'demo-q',
+      prompt: '测试错题题干',
+      chosen: 'B',
+      correct: 'A',
+      explanation: '具体解析文字',
+    })
+
+    render(
+      <MemoryRouter>
+        <HomePage />
+      </MemoryRouter>,
+    )
+
+    expect(screen.getByText(/已完成 1 \/ 8 课/)).toBeInTheDocument()
+
+    const card1 = screen.getByTestId('lesson-card-1')
+    expect(card1.tagName).toBe('A')
+    expect(card1).toHaveTextContent('已完成')
+
+    const card2 = screen.getByTestId('lesson-card-2')
+    expect(card2.tagName).toBe('A')
+
+    const card3 = screen.getByTestId('lesson-card-3')
+    expect(card3.tagName).toBe('DIV')
+    expect(card3).toHaveAttribute('aria-disabled', 'true')
+    expect(card3).toHaveTextContent('完成第 2 课后解锁')
+
+    expect(screen.getByTestId('mistake-list')).toHaveTextContent('测试错题题干')
+    expect(screen.getByTestId('mistake-list')).toHaveTextContent('具体解析文字')
+  })
+
+  it('初始状态下第一课可直接开始，其余课程按顺序锁定', () => {
+    render(
+      <MemoryRouter>
+        <HomePage />
+      </MemoryRouter>,
+    )
+    expect(screen.getByText('还没有开始？从第一课出发')).toBeInTheDocument()
+    expect(screen.getByTestId('lesson-card-1').tagName).toBe('A')
+    expect(screen.getByTestId('lesson-card-2').tagName).toBe('DIV')
+    expect(screen.getByTestId('lesson-card-2')).toHaveTextContent('完成第 1 课后解锁')
+    expect(screen.queryByTestId('mistake-list')).not.toBeInTheDocument()
+  })
+})
