@@ -2,8 +2,11 @@ import type { Lesson } from '../content/types'
 import { AdvancedLab } from './interactive/AdvancedLab'
 import { CircleExplorer } from './interactive/CircleExplorer'
 import { IntervalBuilder } from './interactive/IntervalBuilder'
+import { MeterLab } from './interactive/MeterLab'
 import { NoteFinder } from './interactive/NoteFinder'
 import { ProgressionPlayer } from './interactive/ProgressionPlayer'
+import { RhythmBarBuilder } from './interactive/RhythmBarBuilder'
+import { RhythmPatternLab } from './interactive/RhythmPatternLab'
 import { ScaleExplorer } from './interactive/ScaleExplorer'
 import { SemitoneLab } from './interactive/SemitoneLab'
 import { TriadBuilder } from './interactive/TriadBuilder'
@@ -16,6 +19,12 @@ export function LessonInteractive({ lesson }: { lesson: Lesson }) {
       return <NoteFinder lessonId={lessonId} />
     case 'semitoneLab':
       return <SemitoneLab lessonId={lessonId} />
+    case 'rhythmLab':
+      return <RhythmBarBuilder />
+    case 'meterLab':
+      return <MeterLab />
+    case 'rhythmPatternLab':
+      return <RhythmPatternLab />
     case 'intervalBuilder':
       return <IntervalBuilder lessonId={lessonId} />
     case 'scaleExplorer':

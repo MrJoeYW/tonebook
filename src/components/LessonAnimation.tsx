@@ -15,8 +15,17 @@ import {
   prettyNote,
 } from '../music'
 import type { NoteRole, VoicingNote } from '../music'
+import {
+  RHYTHM_PATTERNS,
+  accentLabel,
+  formatBeats,
+  layoutEvents,
+  timeSignature,
+} from '../music/rhythm'
+import type { NoteValueId, TimeSignatureId } from '../music/rhythm'
 import { Icon } from './Icon'
 import { CircleWheel } from './CircleWheel'
+import { NoteGlyph, noteTone } from './NoteGlyph'
 import { Piano } from './Piano'
 
 /* ------------------------------------------------------------------ */
@@ -557,6 +566,227 @@ function SeventhAnimation() {
 }
 
 /* ------------------------------------------------------------------ */
+/* 9. 节奏：音符时值                                                   */
+/* ------------------------------------------------------------------ */
+
+const RHYTHM_VALUE_STEPS: Array<{ events: NoteValueId[]; caption: string }> = [
+  {
+    events: ['quarter', 'quarter', 'quarter', 'quarter'],
+    caption: '四分音符 = 1 拍：4/4 拍的一小节有 4 拍，正好放下 4 个四分音符。',
+  },
+  {
+    events: ['eighth', 'eighth', 'eighth', 'eighth', 'eighth', 'eighth', 'eighth', 'eighth'],
+    caption: '八分音符 = ½ 拍：每一拍平均分成两份，一小节能放下 8 个八分音符。',
+  },
+  {
+    events: ['sixteenth', 'sixteenth', 'sixteenth', 'sixteenth', 'quarter', 'quarter', 'quarter'],
+    caption: '十六分音符 = ¼ 拍：第 1 拍平均分成四份，其余三拍各放一个四分音符。',
+  },
+  {
+    events: ['half', 'half'],
+    caption: '二分音符 = 2 拍：一小节正好放下 2 个二分音符。',
+  },
+  {
+    events: ['whole'],
+    caption: '全音符 = 4 拍：一个音就占满整小节 4/4 拍。',
+  },
+  {
+    events: ['dottedQuarter', 'eighth', 'dottedQuarter', 'eighth'],
+    caption: '附点让时值增加一半：1½ 拍 + ½ 拍 = 2 拍，重复两次刚好一小节。',
+  },
+]
+
+function RhythmValuesAnimation() {
+  const { step, setStep, playing, toggle, reduced } = useAnimControl(RHYTHM_VALUE_STEPS.length, 2500)
+  const current = RHYTHM_VALUE_STEPS[step]
+  const laidOut = layoutEvents(current.events)
+  return (
+    <AnimShell
+      step={step}
+      total={RHYTHM_VALUE_STEPS.length}
+      onSelect={setStep}
+      caption={current.caption}
+      playing={playing}
+      onToggle={toggle}
+      reduced={reduced}
+    >
+      <div className="anim-rhythm">
+        <div className="anim-rhythm-head">
+          <span className="anim-rhythm-tag">4/4 拍 · 4 拍</span>
+          <span className="anim-rhythm-count">
+            {current.events.length} 个音符 = {formatBeats(4)}
+          </span>
+        </div>
+        <div className="rhythm-beat-ruler rhythm-beat-ruler-anim" aria-hidden="true">
+          {[1, 2, 3, 4].map((n) => (
+            <span key={n} className={`rhythm-beat-mark ${n === 1 ? 'is-strong' : ''}`}>
+              {n}
+            </span>
+          ))}
+        </div>
+        <div className="rhythm-bar-blocks rhythm-bar-blocks-anim">
+          {laidOut.map((item) => {
+            const tone = noteTone(item.id)
+            return (
+              <div
+                key={item.index}
+                className="rhythm-block"
+                style={
+                  {
+                    flexGrow: item.def.beats,
+                    '--block-color': tone.color,
+                    '--block-soft': tone.soft,
+                    '--block-on': tone.onColor,
+                  } as CSSProperties
+                }
+              >
+                <NoteGlyph value={item.id} size={26} />
+                <span className="rhythm-block-name">{item.def.short}</span>
+                <span className="rhythm-block-beats">{formatBeats(item.def.beats)}</span>
+              </div>
+            )
+          })}
+        </div>
+      </div>
+    </AnimShell>
+  )
+}
+
+/* ------------------------------------------------------------------ */
+/* 10. 拍号与强弱拍                                                    */
+/* ------------------------------------------------------------------ */
+
+const METER_ANIM_STEPS: Array<{ meter: TimeSignatureId; caption: string }> = [
+  { meter: '4/4', caption: '4/4 拍：以四分音符为一拍，每小节 4 拍——强、弱、次强、弱。' },
+  { meter: '3/4', caption: '3/4 拍：每小节 3 拍，强弱规律是“强、弱、弱”，像圆舞曲一样摆动。' },
+  { meter: '2/4', caption: '2/4 拍：每小节 2 拍，“强、弱”交替，进行曲常用这种拍号。' },
+  { meter: '6/8', caption: '6/8 拍：每小节 6 个八分音符，分成两大拍——强 弱 弱 | 次强 弱 弱。' },
+]
+
+function TimeSignatureAnimation() {
+  const { step, setStep, playing, toggle, reduced } = useAnimControl(METER_ANIM_STEPS.length, 2600)
+  const { meter, caption } = METER_ANIM_STEPS[step]
+  const def = timeSignature(meter)
+  let offset = 0
+  const groups = def.groups.map((size, groupIndex) => {
+    const pulses = Array.from({ length: size }, (_, i) => ({
+      index: offset + i,
+      accent: def.accents[offset + i],
+    }))
+    offset += size
+    return { groupIndex, pulses }
+  })
+  const multi = def.groups.length > 1
+  return (
+    <AnimShell
+      step={step}
+      total={METER_ANIM_STEPS.length}
+      onSelect={setStep}
+      caption={caption}
+      playing={playing}
+      onToggle={toggle}
+      reduced={reduced}
+    >
+      <div className="anim-meter">
+        <div className="anim-meter-head">
+          <span className="meter-frac anim-meter-frac" aria-hidden="true">
+            <strong>{def.numerator}</strong>
+            <i />
+            <strong>{def.denominator}</strong>
+          </span>
+          <div>
+            <strong>{def.name}</strong>
+            <span>{def.accentText}</span>
+          </div>
+        </div>
+        <div className={`meter-groups anim-meter-groups ${multi ? 'is-multi' : ''}`}>
+          {groups.map((group) => (
+            <div key={group.groupIndex} className={`meter-group ${multi ? 'is-multi' : ''}`}>
+              <div className="meter-group-pulses">
+                {group.pulses.map(({ index, accent }) => (
+                  <div
+                    key={index}
+                    className={`meter-pulse anim-meter-pulse ${
+                      accent === 'strong' ? 'is-strong' : accent === 'medium' ? 'is-medium' : 'is-weak'
+                    }`}
+                  >
+                    <span className="meter-pulse-num">{index + 1}</span>
+                    <span className="meter-pulse-accent">{accentLabel(accent)}</span>
+                  </div>
+                ))}
+              </div>
+              {multi && <span className="meter-group-label">第 {group.groupIndex + 1} 大拍</span>}
+            </div>
+          ))}
+        </div>
+      </div>
+    </AnimShell>
+  )
+}
+
+/* ------------------------------------------------------------------ */
+/* 11. 节奏型                                                          */
+/* ------------------------------------------------------------------ */
+
+function RhythmPatternsAnimation() {
+  const total = RHYTHM_PATTERNS.length
+  const { step, setStep, playing, toggle, reduced } = useAnimControl(total, 2600)
+  const pattern = RHYTHM_PATTERNS[step]
+  const laidOut = layoutEvents(pattern.events)
+  const accents = new Set(pattern.accentIndexes ?? [])
+  const caption = `${pattern.name}：${pattern.description}`
+  return (
+    <AnimShell
+      step={step}
+      total={total}
+      onSelect={setStep}
+      caption={caption}
+      playing={playing}
+      onToggle={toggle}
+      reduced={reduced}
+    >
+      <div className="anim-rhythm">
+        <div className="anim-rhythm-head">
+          <span className="anim-rhythm-tag">4/4 拍</span>
+          <span className="anim-rhythm-count">{pattern.name}</span>
+        </div>
+        <div className="rhythm-beat-ruler rhythm-beat-ruler-anim" aria-hidden="true">
+          {[1, 2, 3, 4].map((n) => (
+            <span key={n} className={`rhythm-beat-mark ${n === 1 ? 'is-strong' : ''}`}>
+              {n}
+            </span>
+          ))}
+        </div>
+        <div className="rhythm-bar-blocks rhythm-bar-blocks-anim">
+          {laidOut.map((item) => {
+            const tone = noteTone(item.id)
+            return (
+              <div
+                key={item.index}
+                className={`rhythm-block ${accents.has(item.index) ? 'is-accent' : ''}`}
+                style={
+                  {
+                    flexGrow: item.def.beats,
+                    '--block-color': tone.color,
+                    '--block-soft': tone.soft,
+                    '--block-on': tone.onColor,
+                  } as CSSProperties
+                }
+              >
+                <NoteGlyph value={item.id} size={24} />
+                <span className="rhythm-block-name">{item.def.short}</span>
+                {accents.has(item.index) && <span className="rhythm-block-accent">重音</span>}
+              </div>
+            )
+          })}
+        </div>
+        <p className="anim-rhythm-tip">{pattern.tip}</p>
+      </div>
+    </AnimShell>
+  )
+}
+
+/* ------------------------------------------------------------------ */
 /* 导出                                                                */
 /* ------------------------------------------------------------------ */
 
@@ -566,6 +796,12 @@ export function LessonAnimation({ type }: { type: AnimationType }) {
       return <NoteNamesAnimation />
     case 'semitone':
       return <SemitoneAnimation />
+    case 'rhythmValues':
+      return <RhythmValuesAnimation />
+    case 'timeSignature':
+      return <TimeSignatureAnimation />
+    case 'rhythmPatterns':
+      return <RhythmPatternsAnimation />
     case 'interval':
       return <IntervalAnimation />
     case 'scale':

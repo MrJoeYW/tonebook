@@ -1,0 +1,783 @@
+/* ==========================================================================
+   节奏篇：音符积木、拍号实验室、节奏型练习场与对应动画
+   ========================================================================== */
+
+/* ---------- 动画：音符时值 ---------- */
+
+.anim-rhythm {
+  width: 100%;
+  max-width: 640px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.anim-rhythm-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.anim-rhythm-tag {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--brand-tint);
+  color: var(--brand);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.anim-rhythm-count {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+
+.anim-rhythm-tip {
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--muted);
+  text-align: center;
+}
+
+/* ---------- 动画：拍号 ---------- */
+
+.anim-meter {
+  width: 100%;
+  max-width: 580px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.anim-meter-head {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+}
+
+.anim-meter-head > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.anim-meter-head > div strong {
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 600;
+  color: var(--ink);
+  line-height: 1.2;
+}
+
+.anim-meter-head > div span {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.meter-frac {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-width: 44px;
+  padding: 6px 10px;
+  border-radius: 12px;
+  background: var(--brand-tint);
+  color: var(--brand);
+  font-family: var(--font-display);
+  line-height: 1;
+}
+
+.anim-meter-frac {
+  min-width: 54px;
+  padding: 8px 12px;
+}
+
+.anim-meter-frac strong {
+  font-size: 26px;
+  font-weight: 600;
+  color: var(--brand);
+}
+
+.meter-frac i {
+  width: 100%;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+  opacity: 0.72;
+}
+
+.meter-frac strong {
+  font-size: 24px;
+  font-weight: 600;
+}
+
+/* ---------- 通用：小节、拍号格、积木 ---------- */
+
+.rhythm-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px 24px;
+}
+
+.rhythm-tempo {
+  flex: 1;
+  min-width: 220px;
+}
+
+.rhythm-range {
+  width: 100%;
+  max-width: 360px;
+  height: 28px;
+  accent-color: var(--brand);
+  cursor: pointer;
+}
+
+.rhythm-tempo-hint {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.rhythm-play-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.rhythm-bar-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px 18px 18px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.rhythm-bar-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 16px;
+}
+
+.rhythm-bar-total {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+.rhythm-bar-total strong {
+  color: var(--brand);
+  font-weight: 800;
+}
+
+.rhythm-bar-total em {
+  font-style: normal;
+  margin-left: 6px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.rhythm-bar-total em.rhythm-bar-ok {
+  background: var(--ok-bg);
+  color: var(--ok);
+}
+
+.rhythm-beat-ruler {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.rhythm-beat-mark {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 24px;
+  border-radius: 8px;
+  background: var(--surface-2);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 800;
+  transition: background 0.15s ease, color 0.15s ease, transform 0.15s ease;
+}
+
+.rhythm-beat-mark.is-strong {
+  background: var(--warm-soft);
+  color: var(--warm);
+}
+
+.rhythm-beat-mark.is-active {
+  background: var(--brand);
+  color: #fff9ef;
+  transform: translateY(-1px);
+}
+
+.rhythm-bar-blocks {
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+  min-height: 96px;
+  padding: 8px;
+  border-radius: 14px;
+  border: 1.5px dashed var(--line-strong);
+  background: var(--surface-2);
+}
+
+.rhythm-bar-blocks:has(.rhythm-block) {
+  border-style: solid;
+  border-color: var(--line);
+  background: #fbf7ef;
+}
+
+.rhythm-bar-empty {
+  margin: auto;
+  padding: 12px 16px;
+  text-align: center;
+  font-size: 13px;
+  line-height: 1.65;
+  color: var(--muted);
+}
+
+.rhythm-block {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 8px 4px;
+  border-radius: 12px;
+  border: 1.5px solid var(--block-color, var(--line-strong));
+  background: var(--block-soft, var(--surface));
+  color: var(--block-color, var(--ink));
+  overflow: hidden;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease, color 0.18s ease;
+}
+
+.rhythm-block.is-rest {
+  border-style: dashed;
+  background: repeating-linear-gradient(135deg, var(--block-soft, #ece5da), var(--block-soft, #ece5da) 6px, #fffdf8 6px, #fffdf8 12px);
+}
+
+.rhythm-block.is-playing {
+  transform: translateY(-3px) scale(1.02);
+  background: var(--block-color, var(--brand));
+  color: var(--block-on, #fff9ef);
+  box-shadow: 0 10px 20px rgba(33, 28, 22, 0.16);
+}
+
+.rhythm-block-name {
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+.rhythm-block-beats {
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+  opacity: 0.82;
+}
+
+.rhythm-block-accent {
+  margin-top: 2px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--warm);
+  color: #fff8f1;
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.rhythm-block.is-playing .rhythm-block-accent {
+  background: rgba(255, 253, 248, 0.92);
+  color: var(--block-color, var(--warm));
+}
+
+/* ---------- 第 3 课：音符时值搭建台 ---------- */
+
+.rhythm-palette {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.rhythm-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 10px 6px;
+  border-radius: 14px;
+  border: 1.5px solid var(--line);
+  background: var(--surface);
+  color: var(--tile-color, var(--ink-soft));
+  transition: border-color 0.14s ease, background 0.14s ease, transform 0.14s ease, opacity 0.14s ease;
+}
+
+.rhythm-tile:hover {
+  border-color: var(--tile-color, var(--brand));
+  background: var(--tile-soft, var(--surface-2));
+  transform: translateY(-1px);
+}
+
+.rhythm-tile.is-tight {
+  opacity: 0.46;
+}
+
+.rhythm-tile-name {
+  font-size: 12.5px;
+  font-weight: 800;
+  line-height: 1.3;
+  color: var(--ink);
+}
+
+.rhythm-tile-beats {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.rhythm-presets {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* ---------- 第 4 课：拍号实验室 ---------- */
+
+.meter-choices {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  max-width: 460px;
+}
+
+.meter-choice {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 10px 8px 8px;
+  border-radius: 16px;
+  border: 1.5px solid var(--line);
+  background: var(--surface);
+  color: var(--ink-soft);
+  transition: border-color 0.14s ease, background 0.14s ease, color 0.14s ease, box-shadow 0.14s ease;
+}
+
+.meter-choice:hover {
+  border-color: var(--brand);
+  color: var(--brand);
+}
+
+.meter-choice.is-active {
+  background: var(--brand);
+  border-color: var(--brand);
+  color: #fff9ef;
+  box-shadow: 0 6px 14px rgba(31, 77, 63, 0.22);
+}
+
+.meter-choice-top,
+.meter-choice-bottom {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.meter-choice-line {
+  width: 26px;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+  opacity: 0.75;
+}
+
+.meter-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 14px 24px;
+  padding: 16px 18px;
+  border-radius: 18px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.meter-summary-main {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.meter-summary-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.meter-summary-title h3 {
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.meter-summary-main p {
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+.meter-accent-readout {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  min-width: 180px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+}
+
+.meter-accent-readout strong {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--warm);
+}
+
+.meter-accent-readout small {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.meter-groups {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 14px;
+}
+
+.meter-group {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.meter-group.is-multi {
+  padding: 10px 10px 8px;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+}
+
+.meter-group-pulses {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+}
+
+.meter-pulse {
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 104px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 10px 6px;
+  border-radius: 14px;
+  border: 1.5px solid var(--line);
+  background: var(--surface);
+  transition: transform 0.15s ease, background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.meter-pulse-num {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.meter-pulse-accent {
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+.meter-pulse.is-strong {
+  border-color: #e9a27c;
+  background: var(--warm-soft);
+  color: #9a3412;
+}
+
+.meter-pulse.is-medium {
+  border-color: #9bbefa;
+  background: #dce9ff;
+  color: #1d4ed8;
+}
+
+.meter-pulse.is-weak {
+  color: var(--ink-soft);
+}
+
+.meter-pulse.is-active {
+  transform: translateY(-3px);
+  border-color: var(--brand);
+  background: var(--brand);
+  color: #fff9ef;
+  box-shadow: 0 10px 20px rgba(33, 28, 22, 0.14);
+}
+
+.meter-group-label {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--brand);
+}
+
+.anim-meter-pulse {
+  max-width: 110px;
+  padding: 12px 8px;
+}
+
+.anim-meter-pulse .meter-pulse-num {
+  font-size: 26px;
+}
+
+/* ---------- 第 5 课：节奏型练习场 ---------- */
+
+.pattern-cards {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.pattern-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 11px 12px;
+  border-radius: 14px;
+  border: 1.5px solid var(--line);
+  background: var(--surface);
+  color: var(--ink-soft);
+  text-align: left;
+  transition: border-color 0.14s ease, background 0.14s ease, box-shadow 0.14s ease;
+}
+
+.pattern-card strong {
+  font-size: 13.5px;
+  font-weight: 800;
+  line-height: 1.35;
+  color: var(--ink);
+}
+
+.pattern-card span {
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+.pattern-card:hover {
+  border-color: var(--brand);
+}
+
+.pattern-card.is-active {
+  border-color: var(--brand);
+  background: var(--brand-tint);
+  box-shadow: 0 6px 14px rgba(31, 77, 63, 0.12);
+}
+
+.pattern-card.is-active strong {
+  color: var(--brand-strong);
+}
+
+.tap-pad-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.tap-pad {
+  flex: 1;
+  min-width: 220px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 18px 20px;
+  border-radius: 18px;
+  border: 2px solid var(--brand);
+  background: var(--brand-tint);
+  color: var(--brand-strong);
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.08s ease, background 0.14s ease, color 0.14s ease;
+}
+
+.tap-pad:hover {
+  background: var(--brand-soft);
+}
+
+.tap-pad:active {
+  transform: scale(0.98);
+  background: var(--brand);
+  color: #fff9ef;
+}
+
+.tap-pad strong {
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.tap-pad span {
+  font-size: 12.5px;
+  opacity: 0.82;
+}
+
+/* ---------- 听辨题 ---------- */
+
+.quiz-listen {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  border: 1px dashed var(--line-strong);
+  background: var(--surface-2);
+}
+
+.quiz-listen-hint {
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--muted);
+  text-align: center;
+}
+
+/* ---------- 窄屏适配 ---------- */
+
+@media (max-width: 860px) {
+  .pattern-cards {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .rhythm-palette {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .pattern-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .meter-choices {
+    max-width: none;
+  }
+
+  .rhythm-bar-panel {
+    padding: 14px 12px 14px;
+  }
+
+  .rhythm-bar-blocks {
+    min-height: 84px;
+    gap: 4px;
+    padding: 6px;
+  }
+
+  .rhythm-block {
+    padding: 6px 2px;
+  }
+
+  .rhythm-block-name {
+    font-size: 11px;
+  }
+
+  .rhythm-block-beats {
+    font-size: 10px;
+  }
+
+  .meter-pulse {
+    padding: 8px 2px;
+  }
+
+  .meter-pulse-num {
+    font-size: 18px;
+  }
+
+  .meter-pulse-accent {
+    font-size: 11px;
+  }
+
+  .meter-group-pulses {
+    gap: 4px;
+  }
+
+  .meter-group.is-multi {
+    padding: 8px 6px 6px;
+  }
+
+  .anim-meter-pulse .meter-pulse-num {
+    font-size: 20px;
+  }
+
+  .tap-pad {
+    min-width: 0;
+    padding: 16px 14px;
+  }
+}
+
+@media (max-width: 420px) {
+  .pattern-cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .meter-choices {
+    gap: 6px;
+  }
+
+  .meter-summary {
+    padding: 14px 12px;
+  }
+}

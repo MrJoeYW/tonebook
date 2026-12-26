@@ -2,7 +2,7 @@
   "name": "tonebook",
   "private": true,
   "version": "1.0.0",
-  "description": "乐理手帖 —— 交互式中文乐理学习网站 MVP",
+  "description": "乐理手帖（Tonebook）—— 交互式中文乐理学习应用：音高、和声与节奏",
   "type": "module",
   "scripts": {
     "dev": "vite",

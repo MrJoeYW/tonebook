@@ -1,8 +1,8 @@
-# 乐理手帖 · 交互式中文乐理学习网站 MVP
+# 乐理手帖（Tonebook）· 交互式中文乐理学习应用
 
 把乐理，弹给你听。
 
-一个无需登录、使用浏览器本地保存进度的交互式中文乐理学习网站。包含 8 节原创课程、40 道即时反馈小练习、5 个交互工具，以及统一的乐理数据模型——同一组音会同时呈现在 SVG 钢琴、吉他指板、和弦卡片与五度圈上。
+一个无需登录、使用浏览器本地保存进度的交互式中文乐理学习应用（英文名 **Tonebook**）。包含 11 节原创课程（其中节奏篇 3 节）、55 道即时反馈小练习、5 个交互工具，以及统一的乐理与节奏数据模型——同一组音会同时呈现在 SVG 钢琴、吉他指板、和弦卡片与五度圈上，同一段节奏会同时变成积木、拍点和声音。
 
 ## 快速开始
 
@@ -13,32 +13,44 @@ npm install
 npm run dev        # 启动开发服务器，默认 http://localhost:5173
 npm run build      # 类型检查并构建生产版本到 dist/
 npm run preview    # 本地预览生产构建
-npm test           # 运行 Vitest 测试（54 个用例）
+npm test           # 运行 Vitest 测试（78 个用例）
 npm run typecheck  # 仅运行 TypeScript 类型检查
 ```
 
 ## 已实现的功能
 
-### 学习路径（8 节原创课程 / 4 个模块）
+### 学习路径（11 节原创课程 / 5 个模块）
 
 | 模块 | 课程 | 核心内容 |
 | --- | --- | --- |
 | 准备篇 | 01 音名与钢琴键盘 | 七个字母音名、唱名、黑键分组、中央 C、八度循环 |
 | 准备篇 | 02 半音、全音与吉他指板 | 半音与全音、E–F / B–C 自然半音、标准调弦 E A D G B E |
-| 旋律篇 | 03 音程 | 半音数与度数、大二度、小三度、大三度、纯四度、纯五度、纯八度 |
-| 旋律篇 | 04 大调、小调与级数 | 全全半公式、1–7 级与级数名称、关系大小调、D 大调 |
-| 和弦篇 | 05 三和弦 | 根音 + 三度音 + 五度音、大小三和弦、C / G / Am / F |
-| 和弦篇 | 06 和弦进行 | C 大调七个调内三和弦、I–V–vi–IV、I–IV–V–I、vi–IV–I–V、移调 |
-| 进阶篇 | 07 五度圈 | 顺逆时针关系、调号与升降号顺序、等音调、关系小调、邻居调 |
-| 进阶篇 | 08 七和弦、转位和基础调式 | maj7 / 7 / m7 / m7♭5、根音与低音、四种低音位置、七种教会调式 |
+| 节奏篇 | 03 拍子、速度与音符时值 | 拍与节奏、BPM、全 / 二分 / 四分 / 八分 / 十六分音符、附点、休止符 |
+| 节奏篇 | 04 拍号、小节与强弱拍 | 小节线、2/4 / 3/4 / 4/4 / 6/8、强弱与次强拍、听辨拍号 |
+| 节奏篇 | 05 节奏型、附点与切分 | 四分与八分交替、附点节奏、切分音、三连音、听辨节奏型 |
+| 旋律篇 | 06 音程 | 半音数与度数、大二度、小三度、大三度、纯四度、纯五度、纯八度 |
+| 旋律篇 | 07 大调、小调与级数 | 全全半公式、1–7 级与级数名称、关系大小调、D 大调 |
+| 和弦篇 | 08 三和弦 | 根音 + 三度音 + 五度音、大小三和弦、C / G / Am / F |
+| 和弦篇 | 09 和弦进行 | C 大调七个调内三和弦、I–V–vi–IV、I–IV–V–I、vi–IV–I–V、移调 |
+| 进阶篇 | 10 五度圈 | 顺逆时针关系、调号与升降号顺序、等音调、关系小调、邻居调 |
+| 进阶篇 | 11 七和弦、转位和基础调式 | maj7 / 7 / m7 / m7♭5、根音与低音、四种低音位置、七种教会调式 |
 
 每节课都按固定流程呈现：
 
 1. **先理解**：MDX 编写的原创讲解（标题、列表、表格、提示框）。
-2. **看动画，听一听**：按步骤播放的原创 SVG 动画 + “听一听”音频示例（带当前播放组提示）。
-3. **动手试试**：可点击的钢琴、吉他指板或五度圈，全部共享同一组音。
-4. **小练习**：每题作答后立即显示对错、正确答案与具体解析；答对 60% 通过并解锁下一课；结束后逐题回顾。
+2. **看动画，听一听**：按步骤播放的原创 SVG 动画 + “听一听”音频示例（带当前播放组提示；节奏课直接播放点击声与节奏音符）。
+3. **动手试试**：可点击的钢琴、吉他指板、五度圈或节奏积木 / 拍号 / 节奏型面板，全部共享同一套数据模型。
+4. **小练习**：单项选择、钢琴点键和「听一听」听辨题（`listen`）；每题作答后立即显示对错、正确答案与具体解析；答对 60% 通过并解锁下一课；结束后逐题回顾。
 5. **课后任务**：可勾选完成的动手练习。
+
+#### 节奏篇（模块 02）
+
+- **第 3 课 · 拍子、速度与音符时值**：BPM 滑块 + 音符时值搭建台，把全 / 二分 / 附点四分 / 四分 / 八分 / 十六分音符与休止符放进 4/4 拍的小节，凑满 4 拍后播放；含 1 道听辨题。
+- **第 4 课 · 拍号、小节与强弱拍**：拍号实验室，切换 2/4、3/4、4/4、6/8，查看每一拍的强弱（强 / 弱 / 次强）与 6/8 的两大拍分组，听两小节带重音的点击声；含 2 道听辨题。
+- **第 5 课 · 节奏型、附点与切分**：节奏型练习场，含均匀四分、四分与八分、附点、切分音、三连音五种节奏型，支持含预备拍的播放与跟拍按钮；含 2 道听辨题。
+- **音频**：`src/audio/rhythm.ts` 使用 lookahead 调度器（25ms 轮询、提前约 0.2s 用 `AudioContext.currentTime` 排程），`audioEngine.playClick` 合成强 / 次强 / 弱三种点击音；`playAudioExample` 的 `rhythm` 组复用同一套排程。
+- **解锁**：节奏篇 3 课使用新 ID `lesson-9` / `lesson-10` / `lesson-11`，`lesson-9` 只需先完成 `lesson-2`；旧的 `lesson-3` 仍只依赖 `lesson-2`，老用户已完成的课程与进度不受影响。
+- 独立工具箱里的「节拍器」工具暂未加入（保留 5 个工具），后续计划移植已有的节拍器项目。
 
 ### 工具箱（5 个独立工具）
 
@@ -46,7 +58,7 @@ npm run typecheck  # 仅运行 TypeScript 类型检查
 - **吉他指板** `/tools/fretboard`：标准调弦 0–12 品；支持音阶（12 种）、和弦（8 种性质）、单音三种模式；圆点可切换“音名 / 音级（角色）”；点击任意弦品发声并显示弦号、品位、音名与角色。
 - **和弦探索器** `/tools/chords`：12 个根音、8 种三 / 七和弦性质、最多 4 种低音位置（转位）；钢琴与指板同步显示；URL 查询参数与工具设置都会保留当前和弦。
 - **五度圈** `/tools/circle`：可点击的 SVG 圆盘，支持方向键旋转；切换大调 / 关系小调、F♯ / G♭ 等音调；同步更新调号、相邻调、音阶与七个调内三和弦，并可播放音阶与 I–IV–V–I。
-- **音程与听音练习** `/tools/ear-training`：包含“音程对照”（与第 3 课相同的音程探索器）与“听音练习”（随机先后 / 同时播放两个音，从六个常用音程中选择；记录连对、最佳连对、正确率，并可重置统计）。
+- **音程与听音练习** `/tools/ear-training`：包含“音程对照”（与第 6 课相同的音程探索器）与“听音练习”（随机先后 / 同时播放两个音，从六个常用音程中选择；记录连对、最佳连对、正确率，并可重置统计）。
 
 ### 联动、进度与记录
 
@@ -72,6 +84,7 @@ npm run typecheck  # 仅运行 TypeScript 类型检查
 - `intervals.ts`：音程名称、半音数、按“音程家族”分类的颜色。
 - `chords.ts` / `scales.ts` / `diatonic.ts` / `circle.ts` / `fretboard.ts`：基于 `tonal` 计算和弦、转位、音阶、调式、调内三和弦、五度圈与指板位置。
 - `model.ts`：`HarmonySelection` 把“一组音”统一描述为：根音、名称与符号、`NoteRole[]`、低音 / 转位信息、排列（含八度与 MIDI）、公式与说明。钢琴、指板、和弦卡片、五度圈与播放序列都从同一个 `HarmonySelection` 派生。
+- `rhythm.ts`：节奏数据层——音符时值（全 / 二分 / 四分 / 八分 / 十六分 / 附点 / 三连音 / 休止符）、拍号（2/4、3/4、4/4、6/8）与强弱规律、小节布局与时值校验、BPM ↔ 毫秒换算、五种常见节奏型。节奏积木沿用上面的角色色板区分时值，休止符用灰色虚线样式。
 
 固定角色配色（定义于 `src/music/roles.ts`，钢琴、指板、图例与五度圈共用）：
 
@@ -91,35 +104,40 @@ src/
   App.tsx                 路由（HashRouter）与滚动管理
   main.tsx                入口、字体与全局样式
   content/
-    lessons/*.mdx         8 节课程的原创正文与 meta 数据
+    lessons/*.mdx         11 节课程的原创正文与 meta 数据（01–02 准备篇、03–05 节奏篇、06–07 旋律篇、
+                          08–09 和弦篇、10–11 进阶篇；课程 id 保持 lesson-1…lesson-8 与 lesson-9…lesson-11）
     index.ts              课程注册、模块分组、前后课与解锁文案
-    types.ts              课程 / 题目 / 动画 / 交互类型
+    types.ts              课程 / 题目（choice / piano / listen）/ 动画 / 交互类型
     tools.ts, progressions.ts
-  music/                  统一乐理引擎（含 __tests__/music.test.ts）
+  music/                  统一乐理引擎（含 __tests__/music.test.ts），rhythm.ts 为节奏数据层
+                          （含 __tests__/rhythm.test.ts）
   audio/
-    engine.ts             Web Audio API 合成引擎（钢琴 / 吉他两种音色，无采样文件）
-    playExample.ts        按组排程播放课程音频示例
+    engine.ts             Web Audio API 合成引擎（钢琴 / 吉他音色 + 节拍器点击音，无采样文件）
+    playExample.ts        按组排程播放课程音频示例（支持乐音组与节奏组）
+    rhythm.ts             playRhythm：lookahead 调度器，支持 BPM、拍号、预备拍、循环与每拍回调
   progress/
-    store.ts              localStorage 持久化（订阅式外部 store）
+    store.ts              localStorage 持久化（订阅式外部 store，含旧键一次性迁移）
     logic.ts              解锁与完成状态
     useProgress.ts, useToolSetting.ts
   components/
     Piano.tsx, Fretboard.tsx, CircleWheel.tsx, HarmonyBoard.tsx
-    LessonAnimation.tsx   8 种步骤化 SVG 动画
-    LessonInteractive.tsx 按课程数据分发到 8 个交互组件
-    Quiz.tsx, ListenButton.tsx, RoleLegend.tsx, Layout.tsx, Icon.tsx, ToolCard.tsx
-    interactive/          NoteFinder, SemitoneLab, IntervalBuilder, ScaleExplorer,
-                          TriadBuilder, ProgressionPlayer, CircleExplorer, AdvancedLab
+    NoteGlyph.tsx         SVG 音符 / 休止符图形与时值配色
+    LessonAnimation.tsx   11 种步骤化 SVG 动画（新增 rhythmValues / timeSignature / rhythmPatterns）
+    LessonInteractive.tsx 按课程数据分发到 11 个交互组件
+    Quiz.tsx, ListenButton.tsx, RhythmListenButton.tsx, RoleLegend.tsx, Layout.tsx, Icon.tsx, ToolCard.tsx
+    interactive/          NoteFinder, SemitoneLab, RhythmBarBuilder, MeterLab, RhythmPatternLab,
+                          IntervalBuilder, ScaleExplorer, TriadBuilder, ProgressionPlayer,
+                          CircleExplorer, AdvancedLab
     tools/                PianoTool, FretboardTool, ChordExplorerTool, EarTrainer, EarTrainingTool
   pages/                  HomePage, LessonPage, ToolsHubPage, ToolPage, NotFoundPage
-  styles/                 tokens / layout / lesson / instruments / interactive / tools / responsive
+  styles/                 tokens / layout / lesson / instruments / interactive / tools / rhythm / responsive
   lib/                    hooks（标题、减少动态效果、session 状态、步骤轮播等）与联动参数
   test/setup.ts           Vitest + Testing Library 配置
 ```
 
 ## 测试
 
-`npm test` 运行 54 个自动化用例，覆盖[初版方案](docs/archive/初版方案.md)中的验收点：
+`npm test` 运行 78 个自动化用例，覆盖[初版方案](docs/archive/初版方案.md)与 [v2 方案](docs/方案-v2.md)中的验收点：
 
 - **乐理计算**（`src/music/__tests__/music.test.ts`）
   - C 大三和弦 = C–E–G；A 小三和弦 = A–C–E；角色与音程标签正确。
@@ -127,15 +145,26 @@ src/
   - 五度圈顺逆时针邻居调、调号数量与顺序、F♯ / G♭ 等音调。
   - 转位后的根音、低音与实际排列（MIDI）区分；根音与构成音不变。
   - 音阶公式、调内三和弦、调式特征音、指板位置与标准调弦。
+- **节奏计算**（`src/music/__tests__/rhythm.test.ts`）
+  - 常用音符时值（4 / 2 / 1 / ½ / ¼ 拍、附点四分 1½ 拍、三连音 ⅓ 拍）与休止符。
+  - BPM 换算：60 BPM 每拍 1 秒、120 BPM 每拍 0.5 秒、4/4 与 6/8 的小节时长。
+  - 2/4、3/4、4/4、6/8 的强弱规律、6/8 的 3+3 两大拍分组。
+  - 小节布局、`barStatus` 校验（填满 / 不足 / 超出）、`canAppend`、拍点定位。
+  - 五种节奏型全部正好填满 4/4 拍的一小节。
 - **进度存储**（`src/progress/__tests__/store.test.ts`）
   - 60% 通过线、解锁链、最好成绩、任务勾选、错题去重与上限、听音统计、工具设置。
-  - 重新加载模块模拟刷新后进度仍在；损坏的 localStorage 数据不会导致崩溃。
-- **交互与联动**（`src/components/__tests__/instruments.test.tsx`、`src/components/tools/__tests__/tools.test.tsx`、`src/pages/__tests__/pages.test.tsx`）
+  - 重新加载模块模拟刷新后进度仍在；旧存储键 `yueli-shoutie:progress:v1` 自动迁移；损坏的 localStorage 数据不会导致崩溃。
+- **交互与联动**（`src/components/__tests__/instruments.test.tsx`、`src/components/__tests__/rhythm.test.tsx`、`src/components/tools/__tests__/tools.test.tsx`、`src/pages/__tests__/pages.test.tsx`）
   - 点击钢琴键 / 吉他品位显示音名与唱名 / 弦品音名，并回调正确数据。
   - 三和弦搭建台、音阶探索器、和弦进行、进阶实验室中钢琴与指板同步。
   - 五度圈切换调后调号、音阶、和弦列表同步更新；关系小调与等音调切换。
+  - 音符时值搭建台：默认填满 4 拍、已满 / 放不下的具体提示、撤销与清空、快速填入、BPM 调节、播放 / 停止。
+  - 拍号实验室：默认 4/4、切换 3/4 / 2/4 / 6/8 后拍点数与强弱规律同步更新、播放带重音的点击声。
+  - 节奏型练习场：切换节奏型更新积木与重音标记、跟拍按钮计数与清零、播放先进入预备拍。
+  - 听辨题（`listen`）：播放 / 停止音频、答错显示正确答案与解析并写入错题本、答对正常结算通过。
   - 答错小练习或听音题时显示具体原因并写入错题本；未通过可重试；通过后解锁下一课并显示结果回顾。
   - 未解锁课程显示锁定说明，通过前置课程后自动解锁。
+  - 节奏篇顺序与解锁：`lesson-9` 依赖 `lesson-2`、节奏课依次解锁、旧 `lesson-3` 仍可直接进入、首页下一课指向第 3 课节奏课。
   - 从课程打开工具保留当前和弦，返回时恢复滚动位置；刷新后进度仍在。
   - 虚拟钢琴电脑键盘输入、指板点击与角色切换、和弦探索器转位、听音练习先播放后作答。
 
@@ -150,6 +179,7 @@ src/
 - 首版**不包含**：麦克风识别、MIDI 输入、云端账户、社交排行榜、教师后台、用户上传课程、真实乐器采样、完整爵士 / 古典理论库。
 - 音频为 Web Audio API 实时合成（三角波 / 正弦波 / 锯齿波 + 包络与滤波），不依赖采样文件；首次点击后解锁音频上下文。
 - 课程解锁以“完成前置课程小练习”为依据；错题与进度只保存在当前浏览器，清除浏览器数据会一并清除。
+- 节奏篇（v2）：放在准备篇之后作为模块 02，共 3 课（新 ID `lesson-9` / `lesson-10` / `lesson-11`，旧 ID 不变，课号顺延为 3–5 与 6–11）；接受 `listen` 听辨题型；课内交互自带节奏播放，独立“节拍器”工具箱暂缓，后续移植已有节拍器项目；客户端与静态网页版方案见 [v2 方案](docs/方案-v2.md)。
 
 ## 文档
 

@@ -95,9 +95,9 @@ function HeroArt() {
       </div>
 
       <div className="hero-stamp">
-        <strong>8</strong>
+        <strong>{lessons.length}</strong>
         <span>节原创小课</span>
-        <small>从音名到七和弦</small>
+        <small>音名 · 节奏 · 和声</small>
       </div>
     </div>
   )
@@ -186,26 +186,27 @@ export function HomePage() {
   const allCompleted = completedCount === lessons.length
   const nextLesson = lessons.find((l) => getLessonStatus(progress, l) === 'available') ?? (allCompleted ? lessons[lessons.length - 1] : lessons[0])
   const lastVisited = progress.lastLessonId ? lessonsById[progress.lastLessonId] : undefined
+  const lastLesson = lessons[lessons.length - 1]
   const started = completedCount > 0 || Boolean(lastVisited)
 
   const ctaLabel =
     completedCount === 0
       ? `从第 1 课开始 · ${lessons[0].title}`
       : allCompleted
-        ? '八课全部完成，复习第 8 课'
+        ? `全部完成，复习第 ${lastLesson.number} 课`
         : `继续第 ${nextLesson.number} 课 · ${nextLesson.title}`
 
   const overviewTitle =
     completedCount === 0
       ? '还没有开始？从第一课出发'
       : allCompleted
-        ? '八节课全部完成，接下来交给工具箱'
+        ? '全部课程完成，接下来交给工具箱'
         : `已完成 ${completedCount} / ${lessons.length} 课，按自己的节奏继续`
   const overviewText =
     completedCount === 0
       ? '每节课大约 12–22 分钟：读一小段、看一个动画、听一听、动手点一点，再做几道即时反馈的小练习。'
       : allCompleted
-        ? '你已经走完从音名到七和弦、转位与基础调式的路线。可以重做任意一课，或到听音练习里继续磨耳朵。'
+        ? '你已经走完从音名、节奏节拍到七和弦、转位与基础调式的路线。可以重做任意一课，或到听音练习里继续磨耳朵。'
         : `${lastVisited && lastVisited.id !== nextLesson.id ? `上次看到第 ${lastVisited.number} 课；` : ''}下一课是第 ${nextLesson.number} 课「${nextLesson.title}」，通过小练习后会自动解锁再下一课。`
 
   const ear = progress.earTraining
@@ -226,7 +227,7 @@ export function HomePage() {
               <span className="hero-em">弹</span>给你听。
             </h1>
             <p className="hero-lead">
-              八节原创小课，从七个音名一路走到七和弦、转位与基础调式。每一课都能在钢琴和吉他指板上点一点、听一听，再顺手做几道题——让规则变成耳朵里的声音。
+              {lessons.length} 节原创小课，从七个音名、节奏节拍一路走到七和弦、转位与基础调式。每一课都能点一点、听一听，再顺手做几道题——让规则变成耳朵里的声音。
             </p>
             <div className="hero-actions">
               <Link className="btn btn-primary btn-lg" to={`/lesson/${nextLesson.id}`}>
@@ -238,7 +239,7 @@ export function HomePage() {
               </Link>
             </div>
             <ul className="hero-facts" aria-label="站内内容概览">
-              <li><strong>8</strong> 节原创课程</li>
+              <li><strong>{lessons.length}</strong> 节原创课程</li>
               <li><strong>5</strong> 个交互工具</li>
               <li><strong>{TOTAL_QUIZ_QUESTIONS}</strong> 道即时反馈练习</li>
               <li>无需登录</li>
@@ -273,7 +274,7 @@ export function HomePage() {
             <p>{overviewText}</p>
           </div>
           <Link className="btn btn-primary continue-cta" to={`/lesson/${nextLesson.id}`}>
-            {started ? (allCompleted ? '复习第 8 课' : `继续第 ${nextLesson.number} 课`) : '开始第 1 课'}
+            {started ? (allCompleted ? `复习第 ${lastLesson.number} 课` : `继续第 ${nextLesson.number} 课`) : '开始第 1 课'}
             <Icon name="arrowRight" size={16} />
           </Link>
         </div>
@@ -283,7 +284,7 @@ export function HomePage() {
         <div className="section-heading">
           <div>
             <span className="eyebrow">学习路径</span>
-            <h2 id="path-heading">四个模块，八个小台阶</h2>
+            <h2 id="path-heading">{modules.length} 个模块，{lessons.length} 个小台阶</h2>
             <p>建议按顺序学习：每课的小练习达到 60% 即通过，并解锁下一课。每一课都包含讲解、动画、听一听、可点击的乐器、小练习和课后任务。</p>
           </div>
         </div>

@@ -3,7 +3,7 @@ import { act, fireEvent, render, screen, waitFor, within } from '@testing-librar
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { AppRoutes } from '../../App'
 import { Quiz } from '../../components/Quiz'
-import { lessons } from '../../content'
+import { TOTAL_QUIZ_QUESTIONS, lessons, modules } from '../../content'
 import { STORAGE_KEY, getProgress, recordMistake, recordQuizAttempt } from '../../progress/store'
 import { HomePage } from '../HomePage'
 import { LessonPage } from '../LessonPage'
@@ -192,7 +192,7 @@ describe('课程 ↔ 工具联动', () => {
 
     // 返回课程
     const back = screen.getByTestId('back-to-lesson')
-    expect(back).toHaveTextContent('返回第 6 课')
+    expect(back).toHaveTextContent('返回第 9 课')
     fireEvent.click(back)
     expect(await screen.findByRole('heading', { level: 1, name: '和弦进行' })).toBeInTheDocument()
     await waitFor(() => expect(window.scrollTo).toHaveBeenCalledWith(0, 420))
@@ -218,7 +218,7 @@ describe('首页', () => {
       </MemoryRouter>,
     )
 
-    expect(screen.getByText(/已完成 1 \/ 8 课/)).toBeInTheDocument()
+    expect(screen.getByText(/已完成 1 \/ 11 课/)).toBeInTheDocument()
 
     const card1 = screen.getByTestId('lesson-card-1')
     expect(card1.tagName).toBe('A')
@@ -247,5 +247,96 @@ describe('首页', () => {
     expect(screen.getByTestId('lesson-card-2').tagName).toBe('DIV')
     expect(screen.getByTestId('lesson-card-2')).toHaveTextContent('完成第 1 课后解锁')
     expect(screen.queryByTestId('mistake-list')).not.toBeInTheDocument()
+  })
+})
+
+describe('节奏篇：顺序、解锁与页面', () => {
+  it('课程顺序为 准备篇 → 节奏篇 → 旋律篇…，新增 3 节节奏课且旧课 id 不变', () => {
+    expect(lessons.map((l) => l.id)).toEqual([
+      'lesson-1',
+      'lesson-2',
+      'lesson-9',
+      'lesson-10',
+      'lesson-11',
+      'lesson-3',
+      'lesson-4',
+      'lesson-5',
+      'lesson-6',
+      'lesson-7',
+      'lesson-8',
+    ])
+    expect(lessons.map((l) => l.number)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11])
+    expect(modules.map((m) => m.name)).toEqual(['准备篇', '节奏篇', '旋律篇', '和弦篇', '进阶篇'])
+    const rhythmModule = modules.find((m) => m.name === '节奏篇')!
+    expect(rhythmModule.lessons.map((l) => l.title)).toEqual(['拍子、速度与音符时值', '拍号、小节与强弱拍', '节奏型、附点与切分'])
+    expect(TOTAL_QUIZ_QUESTIONS).toBe(55)
+    expect(lessons.find((l) => l.id === 'lesson-3')!.title).toBe('音程')
+    expect(lessons.find((l) => l.id === 'lesson-3')!.number).toBe(6)
+    expect(lessons.find((l) => l.id === 'lesson-8')!.number).toBe(11)
+    // 节奏篇的三课各有 1–2 道听辨题
+    const listenCounts = ['lesson-10', 'lesson-11'].map(
+      (id) => lessons.find((l) => l.id === id)!.quiz.filter((q) => q.type === 'listen').length,
+    )
+    expect(listenCounts).toEqual([2, 2])
+  })
+
+  it('lesson-9 需要先完成第 2 课；完成后旧第 3 课仍可直接进入；节奏课按顺序解锁', () => {
+    const first = renderLesson('lesson-9')
+    expect(screen.getByTestId('locked-panel')).toHaveTextContent('第 2 课')
+    first.unmount()
+
+    act(() => {
+      recordQuizAttempt('lesson-2', { correct: 5, total: 5, passed: true })
+    })
+
+    const rhythm1 = renderLesson('lesson-9')
+    expect(screen.getByRole('heading', { level: 1, name: '拍子、速度与音符时值' })).toBeInTheDocument()
+    expect(screen.getByTestId('rhythm-bar-builder')).toBeInTheDocument()
+    expect(screen.getByText(/四分音符 = 1 拍/)).toBeInTheDocument()
+    expect(screen.getByTestId('next-lesson-locked')).toHaveTextContent('第 4 课 · 拍号、小节与强弱拍')
+    rhythm1.unmount()
+
+    // 旧第 3 课（音程）仍只依赖 lesson-2，不会被新的节奏课卡住
+    const intervals = renderLesson('lesson-3')
+    expect(screen.getByRole('heading', { level: 1, name: '音程' })).toBeInTheDocument()
+    intervals.unmount()
+
+    act(() => {
+      recordQuizAttempt('lesson-9', { correct: 5, total: 5, passed: true })
+    })
+    const rhythm2 = renderLesson('lesson-10')
+    expect(screen.getByRole('heading', { level: 1, name: '拍号、小节与强弱拍' })).toBeInTheDocument()
+    expect(screen.getByTestId('meter-lab')).toBeInTheDocument()
+    rhythm2.unmount()
+
+    act(() => {
+      recordQuizAttempt('lesson-10', { correct: 5, total: 5, passed: true })
+    })
+    const rhythm3 = renderLesson('lesson-11')
+    expect(screen.getByRole('heading', { level: 1, name: '节奏型、附点与切分' })).toBeInTheDocument()
+    expect(screen.getByTestId('rhythm-pattern-lab')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: '听一听' })).toBeInTheDocument()
+    expect(screen.getByTestId('next-lesson-link')).toHaveTextContent('第 6 课 · 音程')
+    rhythm3.unmount()
+  })
+
+  it('完成前两课后，首页“下一课”指向第 3 课节奏课', () => {
+    act(() => {
+      recordQuizAttempt('lesson-1', { correct: 5, total: 5, passed: true })
+      recordQuizAttempt('lesson-2', { correct: 5, total: 5, passed: true })
+    })
+    render(
+      <MemoryRouter>
+        <HomePage />
+      </MemoryRouter>,
+    )
+    expect(screen.getByText(/已完成 2 \/ 11 课/)).toBeInTheDocument()
+    const card3 = screen.getByTestId('lesson-card-3')
+    expect(card3.tagName).toBe('A')
+    expect(card3).toHaveAttribute('href', '/lesson/lesson-9')
+    expect(card3).toHaveTextContent('拍子、速度与音符时值')
+    expect(screen.getByRole('link', { name: /继续第 3 课 · 拍子、速度与音符时值/ })).toHaveAttribute('href', '/lesson/lesson-9')
+    expect(screen.getByTestId('lesson-card-4')).toHaveTextContent('完成第 3 课后解锁')
+    expect(screen.getByText('5 个模块，11 个小台阶')).toBeInTheDocument()
   })
 })

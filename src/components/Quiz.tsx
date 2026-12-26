@@ -10,6 +10,7 @@ import { useProgress } from '../progress/useProgress'
 import { Icon } from './Icon'
 import { Piano, PIANO_RANGE_QUIZ, pianoKeyInfo } from './Piano'
 import type { PianoKeyInfo } from './Piano'
+import { RhythmListenButton } from './RhythmListenButton'
 
 interface AnswerRecord {
   questionId: string
@@ -68,7 +69,7 @@ export function Quiz({ lesson, nextLesson }: QuizProps) {
   }, [finished, reducedMotion])
 
   const answerChoice = (optionIndex: number) => {
-    if (answered || current.type !== 'choice') return
+    if (answered || (current.type !== 'choice' && current.type !== 'listen')) return
     const isCorrect = optionIndex === current.answer
     const chosen = current.options[optionIndex]
     const correctAnswer = current.options[current.answer]
@@ -202,7 +203,7 @@ export function Quiz({ lesson, nextLesson }: QuizProps) {
                     第 {lesson.number} 课已经标记为完成，下一课 <strong>第 {nextLesson.number} 课 · {nextLesson.title}</strong> 已解锁。
                   </>
                 ) : (
-                  '八节课全部完成！你已从音名走到了七和弦、转位与基础调式，可以用工具箱继续练习听音与指板。'
+                  '全部课程完成！你已从音名、节奏节拍一路走到了七和弦、转位与基础调式，可以用工具箱继续练习听音与指板。'
                 )
               ) : (
                 '别灰心，错题不是扣分，而是告诉你哪里需要再看一眼。读一读下面的解析，然后重新挑战。'
@@ -267,6 +268,8 @@ export function Quiz({ lesson, nextLesson }: QuizProps) {
   /* ----------------------------- 答题页 ----------------------------- */
   const isLast = index === total - 1
   const choiceQuestion = current.type === 'choice' ? current : null
+  const listenQuestion = current.type === 'listen' ? current : null
+  const optionQuestion = choiceQuestion ?? listenQuestion
   const pianoQuestion = current.type === 'piano' ? current : null
 
   return (
@@ -285,14 +288,27 @@ export function Quiz({ lesson, nextLesson }: QuizProps) {
       </div>
 
       <div className="quiz-card">
-        <div className="quiz-qtype">{choiceQuestion ? '单项选择' : '在钢琴上点击作答'}</div>
+        <div className="quiz-qtype">
+          {choiceQuestion ? '单项选择' : listenQuestion ? '听一听，选出答案' : '在钢琴上点击作答'}
+        </div>
         <h3 className="quiz-prompt">{current.prompt}</h3>
 
-        {choiceQuestion && (
+        {listenQuestion && (
+          <div className="quiz-listen">
+            <p className="quiz-listen-hint">先点播放听一听，可以反复播放；听完再选出答案。</p>
+            <RhythmListenButton
+              audio={listenQuestion.audio}
+              label={listenQuestion.playLabel ?? '播放声音'}
+              testId="quiz-listen-play"
+            />
+          </div>
+        )}
+
+        {optionQuestion && (
           <div className="quiz-options" role="group" aria-label="选项">
-            {choiceQuestion.options.map((option, i) => {
+            {optionQuestion.options.map((option, i) => {
               const isChosen = answered?.choiceIndex === i
-              const isCorrectOption = i === choiceQuestion.answer
+              const isCorrectOption = i === optionQuestion.answer
               const showCorrect = Boolean(answered) && isCorrectOption
               const showWrong = Boolean(answered) && isChosen && !answered?.correct
               return (
@@ -342,9 +358,9 @@ export function Quiz({ lesson, nextLesson }: QuizProps) {
           {answered && (
             <div className={`feedback ${answered.correct ? 'feedback-ok' : 'feedback-err'} quiz-feedback`} data-testid="quiz-feedback">
               <strong>{answered.correct ? '回答正确！' : '回答错误。'}</strong>{' '}
-              {!answered.correct && choiceQuestion && (
+              {!answered.correct && optionQuestion && (
                 <span>
-                  正确答案是 <strong>{choiceQuestion.options[choiceQuestion.answer]}</strong>。
+                  正确答案是 <strong>{optionQuestion.options[optionQuestion.answer]}</strong>。
                 </span>
               )}
               {!answered.correct && pianoQuestion && (
@@ -364,7 +380,9 @@ export function Quiz({ lesson, nextLesson }: QuizProps) {
               <Icon name="arrowRight" size={16} />
             </button>
           ) : (
-            <span className="quiz-waiting">{choiceQuestion ? '选择一个答案后立即看到解析。' : '点击琴键后立即看到解析。'}</span>
+            <span className="quiz-waiting">
+              {optionQuestion ? '选择一个答案后立即看到解析。' : '点击琴键后立即看到解析。'}
+            </span>
           )}
         </div>
       </div>

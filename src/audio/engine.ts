@@ -1,6 +1,8 @@
 import { frequencyOfMidi } from '../music/pitch'
 
 export type Timbre = 'piano' | 'guitar'
+/** 节拍器点击音的强弱 */
+export type ClickAccent = 'strong' | 'medium' | 'weak'
 
 export interface NoteOptions {
   /** 相对于当前时间的延迟（秒） */
@@ -129,6 +131,45 @@ class AudioEngine {
     midis.forEach((midi, i) => {
       this.playNote(midi, { ...opts, when: (opts.when ?? 0) + i * stagger })
     })
+  }
+
+  /**
+   * 节拍器 / 打拍子的短促点击音：强、次强、弱三种音高与响度。
+   * 用 Web Audio 合成，不依赖采样文件。
+   */
+  playClick(opts: { when?: number; accent?: ClickAccent } = {}): void {
+    const ctx = this.ensure()
+    if (!ctx || !this.master) return
+    const start = ctx.currentTime + Math.max(0, opts.when ?? 0) + 0.005
+    const accent = opts.accent ?? 'weak'
+    const freq = accent === 'strong' ? 1760 : accent === 'medium' ? 1318.5 : 987.8
+    const peak = accent === 'strong' ? 0.42 : accent === 'medium' ? 0.3 : 0.22
+    const duration = 0.05
+
+    const out = ctx.createGain()
+    out.gain.setValueAtTime(0.0001, start)
+    out.gain.exponentialRampToValueAtTime(peak, start + 0.003)
+    out.gain.exponentialRampToValueAtTime(0.0001, start + duration)
+    out.connect(this.master)
+
+    const osc = ctx.createOscillator()
+    osc.type = 'triangle'
+    osc.frequency.setValueAtTime(freq, start)
+    osc.frequency.exponentialRampToValueAtTime(freq * 0.72, start + duration)
+    osc.connect(out)
+    osc.start(start)
+    osc.stop(start + duration + 0.02)
+
+    const handle: VoiceHandle = { gain: out, oscs: [osc] }
+    this.active.add(handle)
+    osc.onended = () => {
+      this.active.delete(handle)
+      try {
+        out.disconnect()
+      } catch {
+        /* 忽略 */
+      }
+    }
   }
 
   playSequence(midis: number[], opts: SequenceOptions = {}): void {

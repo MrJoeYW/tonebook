@@ -1,10 +1,14 @@
 import type { ComponentType } from 'react'
 import type { AudioExample } from '../audio/playExample'
+import type { RhythmPatternSpec } from '../audio/rhythm'
 import type { UnlockRule } from '../progress/logic'
 
 export type AnimationType =
   | 'noteNames'
   | 'semitone'
+  | 'rhythmValues'
+  | 'timeSignature'
+  | 'rhythmPatterns'
   | 'interval'
   | 'scale'
   | 'triad'
@@ -15,6 +19,9 @@ export type AnimationType =
 export type InteractiveType =
   | 'noteFinder'
   | 'semitoneLab'
+  | 'rhythmLab'
+  | 'meterLab'
+  | 'rhythmPatternLab'
   | 'intervalBuilder'
   | 'scaleExplorer'
   | 'triadBuilder'
@@ -47,7 +54,20 @@ export interface PianoKeyQuestion {
   explanation: string
 }
 
-export type QuizQuestion = ChoiceQuestion | PianoKeyQuestion
+export interface ListenQuestion {
+  id: string
+  type: 'listen'
+  prompt: string
+  /** 听辨音频素材：节奏型、拍号点击声等，由播放按钮通过 playRhythm 排程 */
+  audio: RhythmPatternSpec
+  /** 播放按钮文字，默认“播放声音” */
+  playLabel?: string
+  options: string[]
+  answer: number
+  explanation: string
+}
+
+export type QuizQuestion = ChoiceQuestion | PianoKeyQuestion | ListenQuestion
 
 export interface LessonMeta {
   /** 课程编号，如 lesson-1 */
@@ -75,9 +95,9 @@ export interface LessonMeta {
     type: InteractiveType
     title: string
     description: string
-    /** 可打开的工具页 */
-    tool: ToolId
-    toolLabel: string
+    /** 可打开的工具页（节奏篇的课内交互暂无对应工具页，可省略） */
+    tool?: ToolId
+    toolLabel?: string
   }
   /** 小练习 3-5 题 */
   quiz: QuizQuestion[]
