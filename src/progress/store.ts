@@ -1,4 +1,6 @@
-export const STORAGE_KEY = 'yueli-shoutie:progress:v1'
+export const STORAGE_KEY = 'tonebook:progress:v1'
+/** 旧品牌名时期使用的存储键：只在读取时用于一次性迁移，不再写入 */
+const LEGACY_STORAGE_KEY = 'yueli-shoutie:progress:v1'
 export const PASS_RATIO = 0.6
 const MAX_MISTAKES = 40
 
@@ -127,7 +129,18 @@ function sanitizeState(raw: unknown): ProgressState {
 function readStorage(): ProgressState {
   if (typeof window === 'undefined') return createEmptyProgress()
   try {
-    const text = window.localStorage.getItem(STORAGE_KEY)
+    let text = window.localStorage.getItem(STORAGE_KEY)
+    if (!text) {
+      const legacy = window.localStorage.getItem(LEGACY_STORAGE_KEY)
+      if (legacy) {
+        text = legacy
+        try {
+          window.localStorage.setItem(STORAGE_KEY, legacy)
+        } catch {
+          /* 迁移写入失败时仍使用旧数据 */
+        }
+      }
+    }
     if (!text) return createEmptyProgress()
     return sanitizeState(JSON.parse(text))
   } catch {

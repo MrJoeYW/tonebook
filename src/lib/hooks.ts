@@ -22,7 +22,7 @@ export function usePrefersReducedMotion(): boolean {
   return reduced
 }
 
-const SESSION_PREFIX = 'yueli-shoutie:session:'
+const SESSION_PREFIX = 'tonebook:session:'
 
 /**
  * 与 sessionStorage 同步的 state：在同一标签页内切换页面（如从课程跳到工具箱再返回）时保留交互选择。

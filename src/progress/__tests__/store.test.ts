@@ -167,6 +167,39 @@ describe('学习进度与持久化', () => {
     fresh.resetProgress()
   })
 
+  it('旧存储键 yueli-shoutie:progress:v1 的数据会迁移到新键', async () => {
+    const legacy = {
+      version: 1,
+      lessons: {
+        'lesson-1': {
+          visited: true,
+          completed: true,
+          bestScore: 100,
+          lastScore: 100,
+          totalQuestions: 5,
+          attempts: 1,
+          taskDone: true,
+          lastVisitedAt: 1,
+          completedAt: 1,
+        },
+      },
+      mistakes: [],
+      toolSettings: {},
+      earTraining: { total: 1, correct: 1, streak: 1, bestStreak: 1 },
+      lastLessonId: 'lesson-1',
+    }
+    window.localStorage.removeItem(STORAGE_KEY)
+    window.localStorage.setItem('yueli-shoutie:progress:v1', JSON.stringify(legacy))
+
+    vi.resetModules()
+    const fresh = await import('../store')
+    const state = fresh.getProgress()
+    expect(state.lessons['lesson-1'].completed).toBe(true)
+    expect(state.earTraining.total).toBe(1)
+    expect(window.localStorage.getItem(STORAGE_KEY)).toBe(JSON.stringify(legacy))
+    fresh.resetProgress()
+  })
+
   it('损坏的本地数据不会导致应用崩溃', async () => {
     window.localStorage.setItem(STORAGE_KEY, '{broken json')
     vi.resetModules()
