@@ -118,6 +118,8 @@ npx tauri android build --apk --debug --target aarch64  # Debug APK（自动使�
 
 ## 目录结构
 
+仓库顶层：`src/`（前端、课程内容与测试）、`src-tauri/`（Tauri 2 桌面 / Android 工程）、`docs/`（方案与归档）、`release/`（本地 APK 产物，已被 `.gitignore` 忽略，不入库）。本地目录名不影响 git、构建与打包（详见 [v2 方案](docs/方案-v2.md)）。
+
 ```text
 src/
   App.tsx                 路由（HashRouter）与滚动管理
