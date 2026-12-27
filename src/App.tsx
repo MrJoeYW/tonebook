@@ -4,6 +4,7 @@ import { Layout } from './components/Layout'
 import type { HandoffLocationState } from './lib/navigation'
 import { HomePage } from './pages/HomePage'
 import { LessonPage } from './pages/LessonPage'
+import { MePage } from './pages/MePage'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { ToolPage } from './pages/ToolPage'
 import { ToolsHubPage } from './pages/ToolsHubPage'
@@ -49,6 +50,7 @@ export function AppRoutes() {
           <Route path="/lesson/:lessonId" element={<LessonPage />} />
           <Route path="/tools" element={<ToolsHubPage />} />
           <Route path="/tools/:toolId" element={<ToolPage />} />
+          <Route path="/me" element={<MePage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Route>
       </Routes>

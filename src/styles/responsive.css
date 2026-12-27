@@ -20,10 +20,6 @@
   .hero-art {
     min-height: 420px;
   }
-
-  .home-tools .tool-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
 }
 
 @media (max-width: 960px) {
@@ -112,9 +108,8 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .tools-note-card {
-    grid-template-columns: 1fr;
-    gap: 18px;
+  .me-overview {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .ear-options {
@@ -168,16 +163,6 @@
     gap: 10px;
   }
 
-  .site-nav {
-    margin-left: 0;
-    gap: 2px;
-  }
-
-  .nav-link {
-    padding: 7px 11px;
-    font-size: 13.5px;
-  }
-
   .header-progress {
     padding: 6px 10px;
     font-size: 12.5px;
@@ -211,10 +196,6 @@
 
   .continue-cta {
     width: 100%;
-  }
-
-  .home-tools .tool-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .tool-grid-hub {
@@ -341,11 +322,6 @@
     font-size: 16px;
   }
 
-  .nav-link {
-    padding: 6px 9px;
-    font-size: 13px;
-  }
-
   .header-progress {
     font-size: 12px;
     padding: 5px 9px;
@@ -442,8 +418,32 @@
     font-size: 20px;
   }
 
-  .home-tools .tool-grid {
-    grid-template-columns: 1fr;
+  .bottom-nav {
+    width: min(calc(100vw - 20px), 388px);
+    bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .bottom-nav-shell {
+    height: 60px;
+    padding: 5px;
+  }
+
+  .bottom-nav-item {
+    height: 50px;
+  }
+
+  .bottom-nav-item.is-active {
+    gap: 6px;
+    padding: 0 12px;
+  }
+
+  .bottom-nav-icon svg {
+    width: 21px;
+    height: 21px;
+  }
+
+  .bottom-nav-label {
+    font-size: 13.5px;
   }
 
   .anim-scale-card {

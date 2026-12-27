@@ -1,7 +1,8 @@
-import { Link, NavLink, Outlet } from 'react-router-dom'
+import { Link, Outlet } from 'react-router-dom'
 import { lessonIds, lessons } from '../content'
 import { countCompletedLessons } from '../progress/logic'
 import { useProgress } from '../progress/useProgress'
+import { BottomNav } from './BottomNav'
 
 export function BrandMark({ size = 38 }: { size?: number }) {
   return (
@@ -30,21 +31,13 @@ export function Layout() {
       </a>
       <header className="site-header">
         <div className="container header-inner">
-          <Link to="/" className="brand" aria-label="拾音 · 返回学习路径">
+          <Link to="/" className="brand" aria-label="拾音 · 返回乐理">
             <BrandMark />
             <span className="brand-text">
               <strong>拾音</strong>
               <small>把乐理弹给你听</small>
             </span>
           </Link>
-          <nav className="site-nav" aria-label="主导航">
-            <NavLink to="/" end className={({ isActive }) => `nav-link ${isActive ? 'is-active' : ''}`}>
-              学习路径
-            </NavLink>
-            <NavLink to="/tools" className={({ isActive }) => `nav-link ${isActive ? 'is-active' : ''}`}>
-              工具箱
-            </NavLink>
-          </nav>
           <Link
             to="/"
             className="header-progress"
@@ -75,13 +68,16 @@ export function Layout() {
             </div>
           </div>
           <nav className="footer-nav" aria-label="页脚导航">
-            <Link to="/">学习路径</Link>
-            <Link to="/tools">工具箱</Link>
+            <Link to="/">乐理</Link>
+            <Link to="/tools">工具</Link>
+            <Link to="/me">我的</Link>
             <Link to="/tools/piano">虚拟钢琴</Link>
             <Link to="/tools/ear-training?tab=practice">听音练习</Link>
           </nav>
         </div>
       </footer>
+
+      <BottomNav />
     </div>
   )
 }

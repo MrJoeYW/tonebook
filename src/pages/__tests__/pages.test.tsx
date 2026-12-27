@@ -7,6 +7,7 @@ import { TOTAL_QUIZ_QUESTIONS, lessons, modules } from '../../content'
 import { STORAGE_KEY, getProgress, recordMistake, recordQuizAttempt, resetProgress } from '../../progress/store'
 import { HomePage } from '../HomePage'
 import { LessonPage } from '../LessonPage'
+import { MePage } from '../MePage'
 
 afterEach(() => {
   Object.defineProperty(window, 'scrollY', { value: 0, configurable: true, writable: true })
@@ -260,7 +261,7 @@ describe('首页', () => {
       explanation: '具体解析文字',
     })
 
-    render(
+    const home = render(
       <MemoryRouter>
         <HomePage />
       </MemoryRouter>,
@@ -279,16 +280,26 @@ describe('首页', () => {
     expect(card3.tagName).toBe('DIV')
     expect(card3).toHaveAttribute('aria-disabled', 'true')
     expect(card3).toHaveTextContent('完成第 2 课后解锁')
+    // 学习路径页不再包含工具箱快捷模块与学习记录（后者移到「我的」）
+    expect(screen.queryByRole('heading', { name: '六件随手可用的小乐器' })).not.toBeInTheDocument()
+    expect(screen.queryByTestId('mistake-list')).not.toBeInTheDocument()
+    home.unmount()
 
+    render(
+      <MemoryRouter>
+        <MePage />
+      </MemoryRouter>,
+    )
     expect(screen.getByTestId('mistake-list')).toHaveTextContent('测试错题题干')
     expect(screen.getByTestId('mistake-list')).toHaveTextContent('具体解析文字')
+    expect(screen.getByTestId('me-progress-count')).toHaveTextContent('1 / 11 课')
   })
 
   it('可以导出学习进度 JSON，并在清空后粘贴导入恢复', () => {
     recordQuizAttempt('lesson-1', { correct: 5, total: 5, passed: true })
     render(
       <MemoryRouter>
-        <HomePage />
+        <MePage />
       </MemoryRouter>,
     )
 
@@ -323,6 +334,35 @@ describe('首页', () => {
     expect(screen.getByTestId('lesson-card-2').tagName).toBe('DIV')
     expect(screen.getByTestId('lesson-card-2')).toHaveTextContent('完成第 1 课后解锁')
     expect(screen.queryByTestId('mistake-list')).not.toBeInTheDocument()
+  })
+
+  it('底部浮动导航包含乐理 / 工具 / 我的，切页高亮正确；工具箱不再有说明卡片', () => {
+    render(
+      <MemoryRouter initialEntries={['/']}>
+        <AppRoutes />
+      </MemoryRouter>,
+    )
+
+    const learn = screen.getByTestId('bottom-nav-learn')
+    const tools = screen.getByTestId('bottom-nav-tools')
+    const me = screen.getByTestId('bottom-nav-me')
+    expect(learn).toHaveTextContent('乐理')
+    expect(tools).toHaveTextContent('工具')
+    expect(me).toHaveTextContent('我的')
+    expect(learn).toHaveAttribute('aria-current', 'page')
+    expect(tools).not.toHaveAttribute('aria-current')
+
+    fireEvent.click(tools)
+    expect(screen.getByRole('heading', { level: 1, name: '六件随手可用的小乐器' })).toBeInTheDocument()
+    expect(screen.getByTestId('bottom-nav-tools')).toHaveAttribute('aria-current', 'page')
+    expect(screen.queryByText('从课程带着选择来')).not.toBeInTheDocument()
+    expect(screen.queryByText('设置自动保存')).not.toBeInTheDocument()
+    expect(screen.queryByText('进度只存在本机')).not.toBeInTheDocument()
+
+    fireEvent.click(screen.getByTestId('bottom-nav-me'))
+    expect(screen.getByRole('heading', { level: 1, name: '学习记录' })).toBeInTheDocument()
+    expect(screen.getByTestId('bottom-nav-me')).toHaveAttribute('aria-current', 'page')
+    expect(screen.getByTestId('bottom-nav-tools')).not.toHaveAttribute('aria-current')
   })
 })
 

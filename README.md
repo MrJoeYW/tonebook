@@ -13,7 +13,7 @@ npm install
 npm run dev        # 启动开发服务器，默认 http://localhost:5173
 npm run build      # 类型检查并构建生产版本到 dist/
 npm run preview    # 本地预览生产构建
-npm test           # 运行 Vitest 测试（142 个用例）
+npm test           # 运行 Vitest 测试（143 个用例）
 npm run typecheck  # 仅运行 TypeScript 类型检查
 npm run tauri dev  # Tauri 2 本地开发预览（可选）
 ```
@@ -26,6 +26,12 @@ npx tauri android build --apk --debug --target aarch64  # Debug APK（自动使�
 ```
 
 ## 已实现的功能
+
+### 底部浮动导航与界面
+
+- 底部固定浮动主导航：**乐理 / 工具 / 我的**，对应书本、工具、用户图标；选中项展开为深色胶囊（图标 + 文字），未选中仅显示图标；磨砂透明玻璃胶囊样式（`backdrop-filter` 模糊 + 半透明暖纸渐变），适配安全区且始终浮动在页面内容之上。
+- 乐理页（`/` 与课程页）为学习路径；工具页（`/tools` 与各工具）为工具箱；我的页（`/me`）汇总课程进度、错题本、听音统计与进度备份 / 恢复。
+- 学习路径页已移除「六件随手可用的小乐器」工具箱快捷模块，让页面聚焦学习路径；工具箱页已移除原底部三栏说明卡片。
 
 ### 学习路径（11 节原创课程 / 5 个模块）
 
@@ -75,9 +81,9 @@ npx tauri android build --apk --debug --target aarch64  # Debug APK（自动使�
 
 - **课程 ↔ 工具联动**：交互区里的“在…中打开”会把当前和弦、音阶、单音、调或标签页编码进 URL；从课程打开工具时保存滚动位置，点击“返回第 N 课”会**立即**回到离开时的位置，交互区选择通过 `sessionStorage` 保留。
 - **学习进度**：课程访问、最好成绩、尝试次数、课后任务勾选、错题本、听音统计与工具设置均保存在 `localStorage`（键 `tonebook:progress:v1`；旧键 `yueli-shoutie:progress:v1` 会在首次读取时自动迁移）；损坏的数据会被安全回退为空进度。
-- **解锁规则**：第 1 课默认开放，之后每课需完成前置课程的小练习（≥60%）；首页显示总体进度、可继续的下一课、各课状态与错题本。
-- **首页学习记录**：展示最近错题（题干、你的答案、正确答案、解析）与听音练习统计，可清空错题本。
-- **进度备份与恢复**：首页「备份与恢复学习进度」可以把学习进度、错题本、听音统计和工具设置（含节拍器设置与预设）导出为 JSON（生成备份 / 复制到剪贴板 / 下载 `tonebook-progress.json`），在另一台设备粘贴后「导入并覆盖当前进度」即可恢复；无效内容会给出具体错误且不会覆盖现有进度。手机端 WebView 里推荐用「复制」保存文本。
+- **解锁规则**：第 1 课默认开放，之后每课需完成前置课程的小练习（≥60%）；乐理首页显示总体进度、可继续的下一课与各课状态；「我的」页汇总课程进度、错题本与听音统计。
+- **我的页学习记录**：展示最近错题（题干、你的答案、正确答案、解析）与听音练习统计，可清空错题本。
+- **进度备份与恢复**：「我的」页「备份与恢复学习进度」可以把学习进度、错题本、听音统计和工具设置（含节拍器设置与预设）导出为 JSON（生成备份 / 复制到剪贴板 / 下载 `tonebook-progress.json`），在另一台设备粘贴后「导入并覆盖当前进度」即可恢复；无效内容会给出具体错误且不会覆盖现有进度。手机端 WebView 里推荐用「复制」保存文本。
 - **节拍器的 Web 端边界**：浏览器标签页切到后台或锁屏时播放会自动暂停（界面有提示），避免定时器被节流后节拍错乱；Screen Wake Lock 在支持的浏览器 / HTTPS 下用于播放时保持屏幕常亮；麦克风调音需要 https 或 localhost（本机调试可用 `http://localhost:5173`，手机通过局域网 http 访问时调音器会提示不可用）。后续打包 Android 客户端时再评估原生前台服务实现后台播放。
 
 ### Tauri 2 客户端（Android 优先）
@@ -159,13 +165,13 @@ src/
     NoteGlyph.tsx         SVG 音符 / 休止符图形与时值配色
     LessonAnimation.tsx   11 种步骤化 SVG 动画（新增 rhythmValues / timeSignature / rhythmPatterns）
     LessonInteractive.tsx 按课程数据分发到 11 个交互组件
-    Quiz.tsx, ListenButton.tsx, RhythmListenButton.tsx, PressButton.tsx, RoleLegend.tsx, Layout.tsx, Icon.tsx, ToolCard.tsx
+    Quiz.tsx, ListenButton.tsx, RhythmListenButton.tsx, PressButton.tsx, RoleLegend.tsx, Layout.tsx, BottomNav.tsx, Icon.tsx, ToolCard.tsx
     interactive/          NoteFinder, SemitoneLab, RhythmBarBuilder, MeterLab, RhythmPatternLab,
                           IntervalBuilder, ScaleExplorer, TriadBuilder, ProgressionPlayer,
                           CircleExplorer, AdvancedLab
     tools/                PianoTool, FretboardTool, ChordExplorerTool, EarTrainer, EarTrainingTool,
                           MetronomeTool, MetronomeDial, MetronomePanes, MetronomeTuner, MetronomeGlyph
-  pages/                  HomePage, LessonPage, ToolsHubPage, ToolPage, NotFoundPage
+  pages/                  HomePage, LessonPage, MePage, ToolsHubPage, ToolPage, NotFoundPage
   styles/                 tokens / layout / lesson / instruments / interactive / tools / rhythm /
                           metronome / responsive
   lib/                    hooks（标题、减少动态效果、session 状态、步骤轮播等）、联动参数与 press（pointerdown 立即响应 / click 去重）
@@ -174,7 +180,7 @@ src/
 
 ## 测试
 
-`npm test` 运行 142 个自动化用例，覆盖[初版方案](docs/archive/初版方案.md)与 [v2 方案](docs/方案-v2.md)中的验收点：
+`npm test` 运行 143 个自动化用例，覆盖[初版方案](docs/archive/初版方案.md)与 [v2 方案](docs/方案-v2.md)中的验收点：
 
 - **乐理计算**（`src/music/__tests__/music.test.ts`）
   - C 大三和弦 = C–E–G；A 小三和弦 = A–C–E；角色与音程标签正确。
@@ -191,7 +197,7 @@ src/
 - **进度存储**（`src/progress/__tests__/store.test.ts`）
   - 60% 通过线、解锁链、最好成绩、任务勾选、错题去重与上限、听音统计、工具设置。
   - 重新加载模块模拟刷新后进度仍在；旧存储键 `yueli-shoutie:progress:v1` 自动迁移；损坏的 localStorage 数据不会导致崩溃。
-  - 导出 JSON 并导入到清空后的进度里可完整恢复；无效 JSON、缺字段、脏数据分别给出错误或安全清洗，不会误覆盖现有进度；首页备份面板可生成、粘贴导入并提示错误。
+  - 导出 JSON 并导入到清空后的进度里可完整恢复；无效 JSON、缺字段、脏数据分别给出错误或安全清洗，不会误覆盖现有进度；我的页备份面板可生成、粘贴导入并提示错误。
 - **节拍器数据层**（`src/music/__tests__/metronome.test.ts`）
   - BPM 10–300 取整与速度术语阈值；每拍秒数换算。
   - Tap Tempo：预备 / 采集 / 锁定、异常间隔剔除、快速变速、超时重置与滑动窗口。
@@ -226,6 +232,7 @@ src/
   - 听辨题（`listen`）：播放 / 停止音频、答错显示正确答案与解析并写入错题本、答对正常结算通过。
   - 答错小练习或听音题时显示具体原因并写入错题本；未通过可重试；通过后解锁下一课并显示结果回顾。
   - 未解锁课程显示锁定说明，通过前置课程后自动解锁。
+  - 底部浮动导航含乐理 / 工具 / 我的三项，切页高亮正确；乐理页无工具箱快捷模块，工具箱页无说明卡片，我的页包含进度概览、错题本、听音统计与备份。
   - 节奏篇顺序与解锁：`lesson-9` 依赖 `lesson-2`、节奏课依次解锁、旧 `lesson-3` 仍可直接进入、首页下一课指向第 3 课节奏课。
   - 从课程打开工具保留当前和弦，返回时恢复滚动位置；刷新后进度仍在。
   - 虚拟钢琴电脑键盘输入、指板点击与角色切换、和弦探索器转位、听音练习先播放后作答；虚拟钢琴 / 指板工具按下即发声且 click 不重复播放。

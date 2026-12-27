@@ -25,6 +25,7 @@ export type IconName =
   | 'target'
   | 'chevronRight'
   | 'note'
+  | 'user'
 
 const PATHS: Record<IconName, JSX.Element> = {
   play: <path d="M8 5.5v13l11-6.5-11-6.5Z" fill="currentColor" stroke="none" />,
@@ -125,6 +126,12 @@ const PATHS: Record<IconName, JSX.Element> = {
       <path d="M9.5 17.5V6.5l9-2v11" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
       <ellipse cx="7.2" cy="17.5" rx="2.7" ry="2.1" fill="currentColor" stroke="none" />
       <ellipse cx="16.2" cy="15.5" rx="2.7" ry="2.1" fill="currentColor" stroke="none" />
+    </>
+  ),
+  user: (
+    <>
+      <circle cx="12" cy="8.2" r="3.6" fill="none" stroke="currentColor" strokeWidth="1.8" />
+      <path d="M5.2 19.5c.7-3.4 3.3-5.2 6.8-5.2s6.1 1.8 6.8 5.2" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
     </>
   ),
 }

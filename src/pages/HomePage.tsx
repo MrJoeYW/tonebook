@@ -1,15 +1,13 @@
-import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { describeUnlockRequirement, TOTAL_QUIZ_QUESTIONS, lessonIds, lessons, lessonsById, modules } from '../content'
 import { TOOLS } from '../content/tools'
 import type { Lesson } from '../content/types'
 import { getLessonStatus, countCompletedLessons } from '../progress/logic'
-import { clearMistakes, exportProgress, getLessonProgress, importProgress } from '../progress/store'
+import { getLessonProgress } from '../progress/store'
 import type { ProgressState } from '../progress/store'
 import { useProgress } from '../progress/useProgress'
 import { useDocumentTitle } from '../lib/hooks'
 import { Icon } from '../components/Icon'
-import { ToolCard } from '../components/ToolCard'
 
 function pad2(n: number): string {
   return String(n).padStart(2, '0')
@@ -171,139 +169,6 @@ function LessonCard({ lesson, progress }: { lesson: Lesson; progress: ProgressSt
   )
 }
 
-function ProgressBackup() {
-  const [exportText, setExportText] = useState('')
-  const [importText, setImportText] = useState('')
-  const [message, setMessage] = useState<{ kind: 'ok' | 'err'; text: string } | null>(null)
-
-  const handleExport = () => {
-    setExportText(exportProgress())
-    setMessage(null)
-  }
-
-  const handleCopy = async () => {
-    const text = exportText || exportProgress()
-    setExportText(text)
-    try {
-      if (!navigator.clipboard?.writeText) throw new Error('clipboard unavailable')
-      await navigator.clipboard.writeText(text)
-      setMessage({ kind: 'ok', text: '已复制到剪贴板。可以粘贴到备忘录或聊天窗口保存。' })
-    } catch {
-      setMessage({ kind: 'err', text: '复制失败：请长按或手动全选上面的文本框复制。' })
-    }
-  }
-
-  const handleDownload = () => {
-    const text = exportText || exportProgress()
-    setExportText(text)
-    try {
-      const blob = new Blob([text], { type: 'application/json' })
-      const url = URL.createObjectURL(blob)
-      const link = document.createElement('a')
-      link.href = url
-      link.download = 'tonebook-progress.json'
-      document.body.appendChild(link)
-      link.click()
-      link.remove()
-      window.setTimeout(() => URL.revokeObjectURL(url), 1000)
-      setMessage({ kind: 'ok', text: '已生成 tonebook-progress.json。如果当前环境没有开始下载，请改用“复制”。' })
-    } catch {
-      setMessage({ kind: 'err', text: '当前环境不支持下载文件，请使用“复制”。' })
-    }
-  }
-
-  const handleImport = () => {
-    const result = importProgress(importText)
-    if (result.ok) {
-      setMessage({ kind: 'ok', text: '进度已导入，已替换为备份里的学习记录。' })
-      setImportText('')
-    } else {
-      setMessage({ kind: 'err', text: result.error })
-    }
-  }
-
-  return (
-    <details className="backup-details" data-testid="progress-backup">
-      <summary>
-        <span>备份与恢复学习进度</span>
-        <small>导出 / 导入 JSON；换设备或清除数据前先备份</small>
-      </summary>
-      <div className="backup-body">
-        <div className="backup-col">
-          <h4>导出当前进度</h4>
-          <p>把学习进度、错题本、听音统计和工具设置打包成一段 JSON。手机端建议用“复制”保存到备忘录或聊天窗口。</p>
-          <div className="backup-actions">
-            <button type="button" className="btn btn-outline btn-sm" onClick={handleExport} data-testid="progress-export">
-              生成备份
-            </button>
-            <button type="button" className="btn btn-outline btn-sm" onClick={handleCopy} data-testid="progress-copy">
-              复制
-            </button>
-            <button type="button" className="btn btn-ghost btn-sm" onClick={handleDownload} data-testid="progress-download">
-              下载 .json
-            </button>
-          </div>
-          <textarea
-            className="backup-text"
-            readOnly
-            value={exportText}
-            placeholder="点击“生成备份”后，这里会显示进度 JSON，再点“复制”或“下载 .json”。"
-            aria-label="导出的进度 JSON"
-            rows={4}
-            onFocus={(event) => {
-              if (!exportText) setExportText(exportProgress())
-              event.currentTarget.select()
-            }}
-            data-testid="progress-export-text"
-          />
-        </div>
-        <div className="backup-col">
-          <h4>导入备份</h4>
-          <p>把之前复制的 JSON 粘贴到下面。导入会整体替换这台设备上的当前进度，请确认内容正确。</p>
-          <textarea
-            className="backup-text"
-            value={importText}
-            onChange={(event) => setImportText(event.target.value)}
-            placeholder="在这里粘贴进度 JSON"
-            aria-label="要导入的进度 JSON"
-            rows={4}
-            data-testid="progress-import-text"
-          />
-          <div className="backup-actions">
-            <button
-              type="button"
-              className="btn btn-primary btn-sm"
-              onClick={handleImport}
-              disabled={!importText.trim()}
-              data-testid="progress-import"
-            >
-              导入并覆盖当前进度
-            </button>
-          </div>
-        </div>
-        <div className="feedback-row backup-feedback" aria-live="polite">
-          {message && (
-            <div
-              className={`feedback ${message.kind === 'ok' ? 'feedback-ok' : 'feedback-err'}`}
-              data-testid="progress-backup-message"
-            >
-              {message.text}
-            </div>
-          )}
-        </div>
-      </div>
-    </details>
-  )
-}
-
-function formatDay(timestamp: number): string {
-  try {
-    return new Date(timestamp).toLocaleDateString('zh-CN', { month: 'numeric', day: 'numeric' })
-  } catch {
-    return ''
-  }
-}
-
 export function HomePage() {
   useDocumentTitle('把乐理弹给你听')
   const progress = useProgress()
@@ -335,8 +200,6 @@ export function HomePage() {
         ? '你已经走完从音名、节奏节拍到七和弦、转位与基础调式的路线。可以重做任意一课，或到听音练习里继续磨耳朵。'
         : `${lastVisited && lastVisited.id !== nextLesson.id ? `上次看到第 ${lastVisited.number} 课；` : ''}下一课是第 ${nextLesson.number} 课「${nextLesson.title}」，通过小练习后会自动解锁再下一课。`
 
-  const ear = progress.earTraining
-  const earAccuracy = ear.total > 0 ? Math.round((ear.correct / ear.total) * 100) : 0
   const radius = 26
   const circumference = 2 * Math.PI * radius
   const dash = (percent / 100) * circumference
@@ -436,98 +299,6 @@ export function HomePage() {
             </section>
           ))}
         </div>
-      </section>
-
-      <section className="container home-tools" aria-labelledby="home-tools-heading">
-        <div className="section-heading section-heading-row">
-          <div>
-            <span className="eyebrow">工具箱</span>
-            <h2 id="home-tools-heading">六件随手可用的小乐器</h2>
-            <p>不用按顺序，随时打开。课程里选中的音调、和弦或音阶会被带进工具里；节拍器和调音器随时可以单独使用。</p>
-          </div>
-          <Link to="/tools" className="btn btn-outline">
-            查看全部工具
-            <Icon name="arrowRight" size={15} />
-          </Link>
-        </div>
-        <div className="tool-grid">
-          {TOOLS.map((tool) => (
-            <ToolCard key={tool.id} tool={tool} compact />
-          ))}
-        </div>
-      </section>
-
-      <section className="container records-section" aria-labelledby="records-heading">
-        <div className="section-heading">
-          <div>
-            <span className="eyebrow">学习记录</span>
-            <h2 id="records-heading">错题本与听音统计</h2>
-            <p>练习中答错的题目会连同具体原因一起保存在浏览器本地，刷新页面也不会丢失。</p>
-          </div>
-        </div>
-        <div className="records-grid">
-          <div className="record-card mistakes-card">
-            <div className="record-card-head">
-              <h3>
-                错题本 <span>{progress.mistakes.length} 题</span>
-              </h3>
-              {progress.mistakes.length > 0 && (
-                <button type="button" className="btn btn-ghost btn-sm" onClick={clearMistakes}>
-                  清空错题本
-                </button>
-              )}
-            </div>
-            {progress.mistakes.length === 0 ? (
-              <p className="record-empty">还没有错题。做错的小练习与听音题会自动收进这里，并附上解析。</p>
-            ) : (
-              <ul className="mistake-list" data-testid="mistake-list">
-                {progress.mistakes.slice(0, 4).map((m) => (
-                  <li key={m.id} className="mistake-item">
-                    <div className="mistake-top">
-                      <span className="mistake-source">{m.source === 'lesson' ? '课程练习' : '听音练习'}</span>
-                      <span className="mistake-date">{formatDay(m.createdAt)}</span>
-                    </div>
-                    <p className="mistake-prompt">{m.prompt}</p>
-                    <p className="mistake-compare">
-                      <span>你的答案：{m.chosen}</span>
-                      <span>正确答案：{m.correct}</span>
-                    </p>
-                    <p className="mistake-explain">{m.explanation}</p>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-
-          <div className="record-card ear-summary-card">
-            <div className="record-card-head">
-              <h3>听音练习</h3>
-              <Link to="/tools/ear-training?tab=practice" className="text-link">
-                去练习 <Icon name="arrowRight" size={14} />
-              </Link>
-            </div>
-            <div className="ear-summary-stats">
-              <div>
-                <span className="control-label">累计作答</span>
-                <strong>{ear.total}</strong>
-              </div>
-              <div>
-                <span className="control-label">正确率</span>
-                <strong>{earAccuracy}%</strong>
-              </div>
-              <div>
-                <span className="control-label">最佳连对</span>
-                <strong>{ear.bestStreak}</strong>
-              </div>
-            </div>
-            <p className="record-empty">听音练习可以反复尝试：先播放两个音，再从六个常用音程里选择答案，答错也会给出两个实际音名作为解析。</p>
-            <Link to="/tools/ear-training?tab=practice" className="btn btn-outline btn-sm">
-              打开听音练习
-            </Link>
-          </div>
-        </div>
-
-        <ProgressBackup />
       </section>
     </div>
   )
