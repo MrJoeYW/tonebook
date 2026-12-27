@@ -164,6 +164,54 @@ describe('课程页', () => {
     renderLesson('not-a-lesson')
     expect(screen.getByRole('heading', { name: '这里没有可学习的内容' })).toBeInTheDocument()
   })
+
+  it('通过第 1 课后直接路由进入下一课：小练习从头开始，不残留上一课结果与状态', () => {
+    render(
+      <MemoryRouter initialEntries={['/lesson/lesson-1']}>
+        <AppRoutes />
+      </MemoryRouter>,
+    )
+
+    // 完成第 1 课小练习（全部答对）
+    fireEvent.click(screen.getByTestId('quiz-option-0'))
+    fireEvent.click(screen.getByTestId('quiz-next'))
+    fireEvent.click(screen.getByTestId('quiz-option-1'))
+    fireEvent.click(screen.getByTestId('quiz-next'))
+    fireEvent.click(screen.getByTestId('quiz-option-2'))
+    fireEvent.click(screen.getByTestId('quiz-next'))
+    fireEvent.click(within(screen.getByTestId('quiz-piano')).getByTestId('piano-key-60'))
+    fireEvent.click(screen.getByTestId('quiz-next'))
+    fireEvent.click(within(screen.getByTestId('quiz-piano')).getByTestId('piano-key-64'))
+    fireEvent.click(screen.getByTestId('quiz-next'))
+    expect(screen.getByTestId('quiz-result')).toBeInTheDocument()
+    expect(getProgress().lessons['lesson-1']).toMatchObject({ completed: true, attempts: 1, bestScore: 100 })
+
+    // 从结果页进入第 2 课（SPA 路由切换，LessonPage 实例被复用）
+    fireEvent.click(screen.getByRole('link', { name: /进入第 2 课/ }))
+    expect(screen.getByRole('heading', { level: 1, name: '半音、全音与吉他指板' })).toBeInTheDocument()
+    const lesson2 = lessons.find((l) => l.id === 'lesson-2')!
+    expect(screen.getByTestId('quiz')).toBeInTheDocument()
+    expect(screen.queryByTestId('quiz-result')).not.toBeInTheDocument()
+    expect(screen.queryByTestId('quiz-feedback')).not.toBeInTheDocument()
+    expect(screen.queryByText('练习通过')).not.toBeInTheDocument()
+    expect(screen.getByText(/第 1 \/ /)).toBeInTheDocument()
+    expect(screen.getByText(lesson2.quiz[0].prompt)).toBeInTheDocument()
+    expect(getProgress().lessons['lesson-1'].attempts).toBe(1)
+    expect(getProgress().lessons['lesson-2'].completed).toBe(false)
+    expect(getProgress().lessons['lesson-2'].attempts).toBe(0)
+    expect(screen.getByTestId('next-lesson-locked')).toHaveTextContent('完成本课小练习后解锁')
+
+    // 从底部“下一课”继续切到第 3 课（第 2 课此时已完成）也不残留第 2 课状态
+    act(() => {
+      recordQuizAttempt('lesson-2', { correct: 5, total: 5, passed: true })
+    })
+    fireEvent.click(screen.getByTestId('next-lesson-link'))
+    const lesson9 = lessons.find((l) => l.id === 'lesson-9')!
+    expect(screen.getByRole('heading', { level: 1, name: lesson9.title })).toBeInTheDocument()
+    expect(screen.getByTestId('quiz')).toBeInTheDocument()
+    expect(screen.queryByTestId('quiz-result')).not.toBeInTheDocument()
+    expect(screen.getByText(lesson9.quiz[0].prompt)).toBeInTheDocument()
+  })
 })
 
 describe('课程 ↔ 工具联动', () => {

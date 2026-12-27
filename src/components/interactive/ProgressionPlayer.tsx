@@ -14,6 +14,7 @@ import type { DiatonicChord } from '../../music/model'
 import { HarmonyBoard } from '../HarmonyBoard'
 import { Icon } from '../Icon'
 import { OpenInToolButton } from '../OpenInToolButton'
+import { PressButton } from '../PressButton'
 
 interface PlayerSettings {
   key: string
@@ -188,19 +189,19 @@ export function ProgressionPlayer({ lessonId }: { lessonId?: string }) {
         {chords.map((chord, i) => {
           const active = i === safeIndex
           return (
-            <button
+            <PressButton
               key={`${progressionId}-${i}-${chord.symbol}`}
               type="button"
               className={`prog-card ${active ? 'is-active' : ''}`}
               aria-pressed={active}
-              onClick={() => selectChord(i)}
+              onPress={() => selectChord(i)}
               data-testid={`prog-card-${i}`}
               data-symbol={chord.symbol}
             >
               <span className="prog-roman">{chord.roman}</span>
               <span className="prog-symbol">{chord.symbol}</span>
               <span className="prog-notes">{chord.selection.notes.map((n) => n.pretty).join(' – ')}</span>
-            </button>
+            </PressButton>
           )
         })}
       </div>

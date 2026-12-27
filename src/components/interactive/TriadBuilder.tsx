@@ -7,6 +7,7 @@ import { usePersistentState } from '../../lib/hooks'
 import { HarmonyBoard } from '../HarmonyBoard'
 import { ListenButton } from '../ListenButton'
 import { OpenInToolButton } from '../OpenInToolButton'
+import { PressButton } from '../PressButton'
 
 type TriadQuality = 'major' | 'minor'
 
@@ -130,13 +131,15 @@ export function TriadBuilder({ lessonId }: { lessonId?: string }) {
         {selection.notes.map((note, i) => (
           <span key={note.name} className="equation-part">
             {i > 0 && <span className="equation-op">+</span>}
-            <button
+            <PressButton
               type="button"
               className="chord-tone-card"
               style={{ '--chip-color': note.color, '--chip-soft': note.soft, '--chip-on': note.onColor } as CSSProperties}
-              onClick={() => {
+              onPress={() => {
                 const midi = voicing[i]?.midi
-                if (midi !== undefined) audioEngine.playNote(midi, { duration: 0.9, timbre: 'piano' })
+                if (midi === undefined) return
+                audioEngine.resume()
+                audioEngine.playNote(midi, { duration: 0.9, timbre: 'piano' })
               }}
               aria-label={`${note.roleLabel} ${note.pretty}，${note.intervalLabel}，点击播放`}
             >
@@ -147,7 +150,7 @@ export function TriadBuilder({ lessonId }: { lessonId?: string }) {
               <span className="tone-detail">
                 {note.solfege} · {note.intervalLabel}
               </span>
-            </button>
+            </PressButton>
           </span>
         ))}
       </div>

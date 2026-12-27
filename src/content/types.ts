@@ -29,7 +29,7 @@ export type InteractiveType =
   | 'circleExplorer'
   | 'advancedLab'
 
-export type ToolId = 'piano' | 'fretboard' | 'chords' | 'circle' | 'ear-training'
+export type ToolId = 'piano' | 'fretboard' | 'chords' | 'circle' | 'ear-training' | 'metronome'
 
 export interface ChoiceQuestion {
   id: string

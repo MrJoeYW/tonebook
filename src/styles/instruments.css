@@ -27,6 +27,8 @@
 
 .piano-wrap.is-interactive .piano-key {
   cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .piano-key-body {
@@ -81,6 +83,8 @@
 .fret-cell {
   outline: none;
   cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .fretboard-wrap.is-static .fret-cell {

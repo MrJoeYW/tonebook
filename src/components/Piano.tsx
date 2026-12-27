@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
-import type { KeyboardEvent } from 'react'
+import type { KeyboardEvent, PointerEvent as ReactPointerEvent } from 'react'
+import { isPrimaryPointer, usePointerClickGuard } from '../lib/press'
 import { isBlackKey, midiOf, midiRange, nameFromMidi, octaveOfMidi, prettyNote, solfegeOf } from '../music/pitch'
 import type { NoteRole } from '../music/roles'
 
@@ -124,6 +125,20 @@ export function Piano({
   const [focusMidi, setFocusMidi] = useState<number>(preferredFocus)
   const activeFocus = midis.includes(focusMidi) ? focusMidi : preferredFocus
   const keyRefs = useRef(new Map<number, SVGGElement>())
+  const clickGuard = usePointerClickGuard()
+
+  // 按下即发声（不等待 pointerup 后的 click）；紧随的 click 被吞掉，键盘 / 读屏仍走 click
+  const handlePointerDown = (event: ReactPointerEvent<SVGGElement>, midi: number, info: PianoKeyInfo) => {
+    if (!interactive || !isPrimaryPointer(event)) return
+    clickGuard.markPointerDown(midi, event.pointerId ?? 0)
+    onKeyClick?.(info)
+  }
+
+  const handleClick = (midi: number, info: PianoKeyInfo) => {
+    if (!interactive) return
+    if (clickGuard.shouldSuppressClick(midi)) return
+    onKeyClick?.(info)
+  }
 
   const moveFocus = (next: number) => {
     const clamped = Math.max(minMidi, Math.min(maxMidi, next))
@@ -227,7 +242,9 @@ export function Piano({
         tabIndex={interactive ? (midi === activeFocus ? 0 : -1) : undefined}
         aria-label={interactive ? aria : undefined}
         aria-pressed={isSelected ? true : undefined}
-        onClick={interactive ? () => onKeyClick?.(info) : undefined}
+        onPointerDown={interactive ? (event) => handlePointerDown(event, midi, info) : undefined}
+        onClick={interactive ? () => handleClick(midi, info) : undefined}
+        onContextMenu={interactive ? (event) => event.preventDefault() : undefined}
         onKeyDown={interactive ? (event) => handleKeyDown(event, midi) : undefined}
         onFocus={interactive ? () => setFocusMidi(midi) : undefined}
       >
@@ -332,7 +349,9 @@ export function Piano({
         tabIndex={interactive ? (midi === activeFocus ? 0 : -1) : undefined}
         aria-label={interactive ? aria : undefined}
         aria-pressed={isSelected ? true : undefined}
-        onClick={interactive ? () => onKeyClick?.(info) : undefined}
+        onPointerDown={interactive ? (event) => handlePointerDown(event, midi, info) : undefined}
+        onClick={interactive ? () => handleClick(midi, info) : undefined}
+        onContextMenu={interactive ? (event) => event.preventDefault() : undefined}
         onKeyDown={interactive ? (event) => handleKeyDown(event, midi) : undefined}
         onFocus={interactive ? () => setFocusMidi(midi) : undefined}
       >

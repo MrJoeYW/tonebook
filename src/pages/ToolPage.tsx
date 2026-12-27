@@ -5,6 +5,7 @@ import { TOOLS, getTool } from '../content/tools'
 import { ChordExplorerTool } from '../components/tools/ChordExplorerTool'
 import { EarTrainingTool } from '../components/tools/EarTrainingTool'
 import { FretboardTool } from '../components/tools/FretboardTool'
+import { MetronomeTool } from '../components/tools/MetronomeTool'
 import { PianoTool } from '../components/tools/PianoTool'
 import { CircleExplorer } from '../components/interactive/CircleExplorer'
 import { Icon } from '../components/Icon'
@@ -29,6 +30,8 @@ function renderTool(id: ToolId) {
       )
     case 'ear-training':
       return <EarTrainingTool />
+    case 'metronome':
+      return <MetronomeTool />
     default:
       return null
   }

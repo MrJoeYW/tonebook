@@ -21,6 +21,7 @@ export type IconName =
   | 'chords'
   | 'circle'
   | 'ear'
+  | 'metronome'
   | 'target'
   | 'chevronRight'
   | 'note'
@@ -101,6 +102,14 @@ const PATHS: Record<IconName, JSX.Element> = {
     <>
       <path d="M7 10.5a5 5 0 1 1 10 0c0 2.5-1.6 3.4-2.6 4.5-.8.9-1 2-1.4 3a2 2 0 0 1-3.8.4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
       <path d="M10 10.5a2 2 0 1 1 4 0c0 1.3-1.1 1.7-1.7 2.6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+    </>
+  ),
+  metronome: (
+    <>
+      <path d="M9.6 4.5h4.8L18.9 19H5.1L9.6 4.5Z" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
+      <path d="M12 16.2 15.8 7.4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+      <circle cx="15.8" cy="7.4" r="1.45" fill="currentColor" stroke="none" />
+      <path d="M8.1 16.2h7.8" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
     </>
   ),
   target: (

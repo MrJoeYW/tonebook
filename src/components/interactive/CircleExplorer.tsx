@@ -12,6 +12,7 @@ import { buildScale, scalePlayback } from '../../music/scales'
 import { CircleWheel } from '../CircleWheel'
 import { ListenButton } from '../ListenButton'
 import { OpenInToolButton } from '../OpenInToolButton'
+import { PressButton } from '../PressButton'
 
 export type CircleView = 'major' | 'minor'
 
@@ -251,12 +252,15 @@ export function CircleExplorer({
             {selection.notes.map((note, i) => {
               const semitone = (note.pc - scaleRootPc + 12) % 12
               return (
-                <button
+                <PressButton
                   key={`${note.name}-${i}`}
                   type="button"
                   className="scale-note-chip"
                   style={{ '--chip-color': note.color, '--chip-soft': note.soft } as CSSProperties}
-                  onClick={() => audioEngine.playNote(baseMidi + semitone, { duration: 0.8, timbre: 'piano' })}
+                  onPress={() => {
+                    audioEngine.resume()
+                    audioEngine.playNote(baseMidi + semitone, { duration: 0.8, timbre: 'piano' })
+                  }}
                   aria-label={`第 ${i + 1} 级 ${note.pretty}，${note.solfege}，点击播放`}
                   data-testid={`circle-scale-note-${i}`}
                   data-note={note.name}
@@ -264,7 +268,7 @@ export function CircleExplorer({
                   <span className="scale-note-degree">{i + 1}</span>
                   <strong>{note.pretty}</strong>
                   <span className="scale-note-solfege">{note.solfege}</span>
-                </button>
+                </PressButton>
               )
             })}
           </div>
@@ -276,19 +280,19 @@ export function CircleExplorer({
           </div>
           <div className="circle-chord-grid" data-testid="circle-chord-list">
             {chords.map((chord, i) => (
-              <button
+              <PressButton
                 key={`${chord.symbol}-${i}`}
                 type="button"
                 className={`circle-chord ${selectedChord === i ? 'is-active' : ''}`}
                 aria-pressed={selectedChord === i}
-                onClick={() => playChord(chord, i)}
+                onPress={() => playChord(chord, i)}
                 data-testid={`circle-chord-${i}`}
                 data-symbol={chord.symbol}
               >
                 <span className="circle-chord-roman">{chord.roman}</span>
                 <strong>{chord.symbol}</strong>
                 <span className="circle-chord-name">{chord.qualityId === 'major' ? '大三和弦' : chord.qualityId === 'minor' ? '小三和弦' : '减三和弦'}</span>
-              </button>
+              </PressButton>
             ))}
           </div>
         </section>

@@ -12,6 +12,7 @@ import {
 } from '../../music/rhythm'
 import { Icon } from '../Icon'
 import { NoteGlyph, noteTone } from '../NoteGlyph'
+import { PressButton } from '../PressButton'
 
 const BEATS = timeSignature('4/4').beatsPerBar
 const BPM_MIN = 50
@@ -230,16 +231,16 @@ export function RhythmPatternLab() {
       </div>
 
       <div className="tap-pad-row">
-        <button
+        <PressButton
           type="button"
           className="tap-pad"
-          onClick={tap}
+          onPress={tap}
           data-testid="pattern-tap"
           aria-label={`跟着节奏拍一下，已拍 ${taps} 下`}
         >
           <strong>跟着拍一下</strong>
           <span>听到拍点就点这里 · 已拍 {taps} 下</span>
-        </button>
+        </PressButton>
         <button
           type="button"
           className="btn btn-ghost btn-sm"

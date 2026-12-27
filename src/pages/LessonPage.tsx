@@ -174,7 +174,7 @@ export function LessonPage() {
                 <div className="demo-block">
                   <span className="block-label">动画演示</span>
                   <p className="demo-caption-top">{lesson.animation.caption}</p>
-                  <LessonAnimation type={lesson.animation.type} />
+                  <LessonAnimation key={lesson.id} type={lesson.animation.type} />
                 </div>
                 <div className="listen-strip">
                   <div className="listen-strip-copy">
@@ -195,7 +195,7 @@ export function LessonPage() {
                     <p>{lesson.interactive.description}</p>
                   </div>
                 </div>
-                <LessonInteractive lesson={lesson} />
+                <LessonInteractive key={lesson.id} lesson={lesson} />
               </div>
             </section>
 
@@ -207,7 +207,11 @@ export function LessonPage() {
                 id="sec-quiz"
               />
               <div className="quiz-card-wrap">
-                <Quiz lesson={lesson} nextLesson={next ? { id: next.id, number: next.number, title: next.title } : undefined} />
+                <Quiz
+                  key={lesson.id}
+                  lesson={lesson}
+                  nextLesson={next ? { id: next.id, number: next.number, title: next.title } : undefined}
+                />
               </div>
             </section>
 

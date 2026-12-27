@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import type { ReactNode } from 'react'
-import { fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { Fretboard } from '../Fretboard'
 import { Piano } from '../Piano'
@@ -44,6 +44,75 @@ describe('钢琴与指板 · 基础交互', () => {
     fireEvent.keyDown(c4, { key: 'Enter' })
     expect(onKeyClick).toHaveBeenCalledTimes(1)
     expect(onKeyClick).toHaveBeenLastCalledWith(expect.objectContaining({ midi: 60 }))
+  })
+
+  it('钢琴与指板在 pointerdown 立即触发，随后的 click 不重复触发；多指与键盘仍可用', () => {
+    const onKeyClick = vi.fn()
+    const first = render(<Piano range={['C4', 'C5']} onKeyClick={onKeyClick} />)
+    const c4 = screen.getByTestId('piano-key-60')
+    fireEvent.pointerDown(c4, { pointerId: 1, pointerType: 'touch', button: 0 })
+    expect(onKeyClick).toHaveBeenCalledTimes(1)
+    fireEvent.pointerUp(c4, { pointerId: 1, pointerType: 'touch' })
+    fireEvent.click(c4)
+    expect(onKeyClick).toHaveBeenCalledTimes(1)
+
+    // 多指同时按另一个键独立触发
+    fireEvent.pointerDown(screen.getByTestId('piano-key-64'), { pointerId: 2, pointerType: 'touch', button: 0 })
+    expect(onKeyClick).toHaveBeenCalledTimes(2)
+    expect(onKeyClick).toHaveBeenLastCalledWith(expect.objectContaining({ midi: 64 }))
+
+    // 鼠标右键不触发
+    fireEvent.pointerDown(c4, { pointerId: 3, pointerType: 'mouse', button: 2 })
+    expect(onKeyClick).toHaveBeenCalledTimes(2)
+    first.unmount()
+
+    const onPositionClick = vi.fn()
+    render(<Fretboard onPositionClick={onPositionClick} />)
+    const cell = screen.getByTestId('fret-5-3')
+    fireEvent.pointerDown(cell, { pointerId: 4, pointerType: 'mouse', button: 0 })
+    expect(onPositionClick).toHaveBeenCalledTimes(1)
+    fireEvent.click(cell)
+    expect(onPositionClick).toHaveBeenCalledTimes(1)
+
+    fireEvent.pointerDown(screen.getByTestId('fret-5-4'), { pointerId: 5, pointerType: 'mouse', button: 2 })
+    expect(onPositionClick).toHaveBeenCalledTimes(1)
+
+    fireEvent.keyDown(cell, { key: 'Enter' })
+    expect(onPositionClick).toHaveBeenCalledTimes(2)
+  })
+
+  it('长按琴键超过 1 秒后抬起不会再响一次', () => {
+    vi.useFakeTimers()
+    try {
+      const onKeyClick = vi.fn()
+      render(<Piano range={['C4', 'C5']} onKeyClick={onKeyClick} />)
+      const key = screen.getByTestId('piano-key-60')
+      fireEvent.pointerDown(key, { pointerId: 1, pointerType: 'touch', button: 0 })
+      expect(onKeyClick).toHaveBeenCalledTimes(1)
+      act(() => {
+        vi.advanceTimersByTime(3000)
+      })
+      fireEvent.pointerUp(key, { pointerId: 1, pointerType: 'touch', button: 0 })
+      fireEvent.click(key)
+      expect(onKeyClick).toHaveBeenCalledTimes(1)
+      // 在上一次抬起的清理定时器触发前再次按下并长按跨过它，抬起仍只响一次
+      fireEvent.pointerDown(key, { pointerId: 1, pointerType: 'touch', button: 0 })
+      expect(onKeyClick).toHaveBeenCalledTimes(2)
+      act(() => {
+        vi.advanceTimersByTime(2000)
+      })
+      fireEvent.pointerUp(key, { pointerId: 1, pointerType: 'touch', button: 0 })
+      fireEvent.click(key)
+      expect(onKeyClick).toHaveBeenCalledTimes(2)
+      act(() => {
+        vi.advanceTimersByTime(2000)
+      })
+      // 宽限期结束后，普通 click（键盘 / 读屏）仍可正常触发
+      fireEvent.click(key)
+      expect(onKeyClick).toHaveBeenCalledTimes(3)
+    } finally {
+      vi.useRealTimers()
+    }
   })
 
   it('钢琴按统一模型上色：根音 / 三度 / 五度各有对应颜色与标签', () => {

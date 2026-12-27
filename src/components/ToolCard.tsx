@@ -10,6 +10,7 @@ export const TOOL_ICONS: Record<ToolId, IconName> = {
   chords: 'chords',
   circle: 'circle',
   'ear-training': 'ear',
+  metronome: 'metronome',
 }
 
 export function ToolCard({ tool, compact = false }: { tool: ToolDef; compact?: boolean }) {

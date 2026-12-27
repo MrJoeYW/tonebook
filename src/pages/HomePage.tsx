@@ -366,7 +366,7 @@ export function HomePage() {
             </div>
             <ul className="hero-facts" aria-label="站内内容概览">
               <li><strong>{lessons.length}</strong> 节原创课程</li>
-              <li><strong>5</strong> 个交互工具</li>
+              <li><strong>{TOOLS.length}</strong> 个交互工具</li>
               <li><strong>{TOTAL_QUIZ_QUESTIONS}</strong> 道即时反馈练习</li>
               <li>无需登录</li>
             </ul>
@@ -442,8 +442,8 @@ export function HomePage() {
         <div className="section-heading section-heading-row">
           <div>
             <span className="eyebrow">工具箱</span>
-            <h2 id="home-tools-heading">五件随手可用的小乐器</h2>
-            <p>不用按顺序，随时打开。课程里选中的音调、和弦或音阶会被带进工具里。</p>
+            <h2 id="home-tools-heading">六件随手可用的小乐器</h2>
+            <p>不用按顺序，随时打开。课程里选中的音调、和弦或音阶会被带进工具里；节拍器和调音器随时可以单独使用。</p>
           </div>
           <Link to="/tools" className="btn btn-outline">
             查看全部工具

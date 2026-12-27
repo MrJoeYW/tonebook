@@ -7,6 +7,7 @@ import { frequencyOfMidi, octaveOfMidi, prettyMidiName } from '../../music/pitch
 import type { PianoLabels } from '../Piano'
 import { Piano, PIANO_RANGE_TOOL, pianoKeyInfo } from '../Piano'
 import type { PianoKeyInfo } from '../Piano'
+import { PressButton } from '../PressButton'
 import { RoleLegend } from '../RoleLegend'
 import { Icon } from '../Icon'
 
@@ -238,11 +239,11 @@ export function PianoTool() {
               const octave = octaveOfMidi(midi)
               const active = pressed.includes(midi)
               return (
-                <button
+                <PressButton
                   key={key}
                   type="button"
                   className={`kb-key ${isBlack ? 'is-black' : ''} ${active ? 'is-down' : ''}`}
-                  onClick={() => triggerNote(midi)}
+                  onPress={() => triggerNote(midi)}
                   aria-label={`电脑键盘 ${key.toUpperCase()}：${pitch}${octave}`}
                   disabled={midi < MIN_MIDI || midi > MAX_MIDI}
                 >
@@ -251,7 +252,7 @@ export function PianoTool() {
                     {pitch}
                     <small>{octave}</small>
                   </span>
-                </button>
+                </PressButton>
               )
             })}
           </div>

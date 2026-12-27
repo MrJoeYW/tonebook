@@ -1,8 +1,37 @@
 import { frequencyOfMidi } from '../music/pitch'
+import type { MetronomeTimbre } from '../music/metronome'
 
 export type Timbre = 'piano' | 'guitar'
 /** 节拍器点击音的强弱 */
 export type ClickAccent = 'strong' | 'medium' | 'weak'
+
+export interface MetronomeClickOptions {
+  /** 绝对起播时刻（AudioContext 时钟，秒）；给定时优先于 when，用于节拍器统一时钟域排程 */
+  at?: number
+  /** 相对于当前时间的延迟（秒）；未提供 at 时使用 */
+  when?: number
+  /** 合成音色：清脆 / 木质 / 机械 / 电子 */
+  timbre?: MetronomeTimbre
+  /** 响度倍率，0–1.5；重拍 1、次强约 0.82、弱拍约 0.64、细分拍约 0.36 */
+  gain?: number
+  /** 音高倍率，细分拍约 1.35 */
+  pitch?: number
+}
+
+/** 节拍器点击音统一的最长衰减时长（秒）：避免不同音色尾音长短不一影响节拍听感 */
+export const METRONOME_CLICK_MAX_DECAY_SECONDS = 0.1
+
+/** 各音色之间的响度平衡系数（实机试听前的静态归一化） */
+const METRONOME_TIMBRE_TRIM: Record<MetronomeTimbre, number> = {
+  accent: 1,
+  wood: 0.95,
+  mechanical: 0.9,
+  electronic: 0.95,
+  kick: 0.82,
+  snare: 0.88,
+  hihat: 0.9,
+  ride: 0.95,
+}
 
 export interface NoteOptions {
   /** 相对于当前时间的延迟（秒） */
@@ -29,7 +58,7 @@ export interface SequenceOptions {
 
 interface VoiceHandle {
   gain: GainNode
-  oscs: OscillatorNode[]
+  oscs: AudioScheduledSourceNode[]
 }
 
 interface Partial {
@@ -64,10 +93,11 @@ function getAudioContextCtor(): AudioContextCtor | null {
  * 首版音频引擎：纯 Web Audio API 合成，不依赖采样文件。
  * 浏览器不支持或处于测试环境时，所有方法安全地什么也不做。
  */
-class AudioEngine {
+export class AudioEngine {
   private ctx: AudioContext | null = null
   private master: GainNode | null = null
   private active = new Set<VoiceHandle>()
+  private noiseBuffer: AudioBuffer | null = null
 
   get supported(): boolean {
     return getAudioContextCtor() !== null
@@ -168,6 +198,149 @@ class AudioEngine {
         out.disconnect()
       } catch {
         /* 忽略 */
+      }
+    }
+  }
+
+  private getNoiseBuffer(ctx: AudioContext): AudioBuffer {
+    if (this.noiseBuffer) return this.noiseBuffer
+    const length = Math.max(1, Math.floor(ctx.sampleRate * (METRONOME_CLICK_MAX_DECAY_SECONDS + 0.02)))
+    const buffer = ctx.createBuffer(1, length, ctx.sampleRate)
+    const data = buffer.getChannelData(0)
+    for (let i = 0; i < length; i += 1) data[i] = Math.random() * 2 - 1
+    this.noiseBuffer = buffer
+    return buffer
+  }
+
+  /**
+   * 节拍器专用的合成点击音：清脆 / 木质 / 机械 / 电子四种音色，
+   * 全部由 Web Audio 实时合成，不依赖采样文件。
+   */
+  playMetronomeClick(opts: MetronomeClickOptions = {}): void {
+    const ctx = this.ensure()
+    if (!ctx || !this.master) return
+    const timbre = opts.timbre ?? 'accent'
+    const gain = Math.max(0, Math.min(1.5, opts.gain ?? 1)) * (METRONOME_TIMBRE_TRIM[timbre] ?? 1)
+    const pitch = Math.max(0.25, Math.min(4, opts.pitch ?? 1))
+    const hasAt = typeof opts.at === 'number' && Number.isFinite(opts.at)
+    // 排程传入绝对时间时完全按音频时钟落点，不再每次重新读取 currentTime 追加偏移
+    const start = hasAt ? Math.max(0, opts.at as number) : ctx.currentTime + Math.max(0, opts.when ?? 0) + 0.003
+    const out = ctx.createGain()
+    out.gain.value = 1
+    out.connect(this.master)
+    const sources: AudioScheduledSourceNode[] = []
+
+    const capDecay = (decay: number) => Math.min(Math.max(decay, 0.01), METRONOME_CLICK_MAX_DECAY_SECONDS)
+
+    const addOsc = (
+      type: OscillatorType,
+      freq: number,
+      peak: number,
+      decay: number,
+      endFreq?: number,
+      attack = 0.002,
+    ) => {
+      const decaySec = capDecay(decay)
+      const osc = ctx.createOscillator()
+      osc.type = type
+      osc.frequency.setValueAtTime(Math.max(20, freq * pitch), start)
+      if (endFreq) osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq * pitch), start + decaySec)
+      const g = ctx.createGain()
+      const top = Math.max(0.0002, peak * gain)
+      g.gain.setValueAtTime(0.0001, start)
+      g.gain.exponentialRampToValueAtTime(top, start + Math.min(attack, decaySec * 0.5))
+      g.gain.exponentialRampToValueAtTime(0.0001, start + decaySec)
+      osc.connect(g)
+      g.connect(out)
+      osc.start(start)
+      osc.stop(start + decaySec + 0.03)
+      sources.push(osc)
+    }
+
+    const addNoise = (
+      filterType: BiquadFilterType,
+      freq: number,
+      q: number,
+      peak: number,
+      decay: number,
+    ) => {
+      const decaySec = capDecay(decay)
+      const src = ctx.createBufferSource()
+      src.buffer = this.getNoiseBuffer(ctx)
+      const filter = ctx.createBiquadFilter()
+      filter.type = filterType
+      filter.frequency.value = Math.min(ctx.sampleRate / 2 - 100, Math.max(40, freq * pitch))
+      filter.Q.value = q
+      const g = ctx.createGain()
+      g.gain.setValueAtTime(0.0001, start)
+      g.gain.exponentialRampToValueAtTime(Math.max(0.0002, peak * gain), start + Math.min(0.0015, decaySec * 0.5))
+      g.gain.exponentialRampToValueAtTime(0.0001, start + decaySec)
+      src.connect(filter)
+      filter.connect(g)
+      g.connect(out)
+      src.start(start)
+      src.stop(start + decaySec + 0.02)
+      sources.push(src)
+    }
+
+    switch (timbre) {
+      case 'wood':
+        addOsc('triangle', 920, 0.55, 0.07, 620)
+        addOsc('sine', 430, 0.3, 0.06, 320)
+        addNoise('bandpass', 1500, 2.5, 0.22, 0.028)
+        break
+      case 'mechanical':
+        addNoise('bandpass', 3200, 1.6, 0.46, 0.032)
+        addOsc('square', 2400, 0.2, 0.026, 1800)
+        break
+      case 'electronic':
+        addOsc('sine', 1320, 0.45, 0.075)
+        addOsc('square', 2640, 0.08, 0.045)
+        addOsc('sine', 660, 0.12, 0.05)
+        break
+      case 'kick':
+        // 底鼓：低频正弦快速下滑 + 少量起音噪声
+        addOsc('sine', 152, 0.85, 0.17, 46)
+        addOsc('triangle', 88, 0.28, 0.12, 42)
+        addNoise('lowpass', 900, 0.7, 0.1, 0.016)
+        break
+      case 'snare':
+        // 军鼓：中高频噪声 + 短促鼓腔音
+        addNoise('bandpass', 1900, 0.9, 0.5, 0.15)
+        addNoise('highpass', 3600, 0.7, 0.22, 0.09)
+        addOsc('triangle', 186, 0.34, 0.09, 150)
+        break
+      case 'hihat':
+        // 踩镲：极短的高频噪声
+        addNoise('highpass', 7500, 0.8, 0.42, 0.046)
+        addNoise('bandpass', 9600, 1.2, 0.2, 0.034)
+        addOsc('square', 5200, 0.035, 0.022, 5000)
+        break
+      case 'ride':
+        // 叮叮镲：高频噪声 + 几组金属泛音
+        addNoise('highpass', 6500, 0.8, 0.22, 0.22)
+        addOsc('square', 3300, 0.06, 0.18, 3250)
+        addOsc('sine', 5200, 0.07, 0.16)
+        addOsc('sine', 4100, 0.055, 0.14)
+        break
+      case 'accent':
+      default:
+        addOsc('triangle', 1760, 0.5, 0.06, 1180)
+        addOsc('sine', 3520, 0.16, 0.035)
+        break
+    }
+
+    const handle: VoiceHandle = { gain: out, oscs: sources }
+    this.active.add(handle)
+    const last = sources[sources.length - 1]
+    if (last) {
+      last.onended = () => {
+        this.active.delete(handle)
+        try {
+          out.disconnect()
+        } catch {
+          /* 忽略 */
+        }
       }
     }
   }

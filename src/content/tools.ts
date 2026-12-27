@@ -63,6 +63,16 @@ export const TOOLS: ToolDef[] = [
     cta: '开始练习',
     tags: ['音程对照', '听音练习', '连对记录'],
   },
+  {
+    id: 'metronome',
+    number: '06',
+    name: '节拍器',
+    short: '节拍器',
+    description: '可调速度、拍号与每拍强弱，支持每拍节奏型、Tap Tempo、跟歌对齐、定时与调音器。',
+    path: '/tools/metronome',
+    cta: '打开节拍器',
+    tags: ['BPM · Tap Tempo', '拍号 · 节奏型', '调音器'],
+  },
 ]
 
 export const TOOLS_BY_ID: Record<ToolId, ToolDef> = Object.fromEntries(

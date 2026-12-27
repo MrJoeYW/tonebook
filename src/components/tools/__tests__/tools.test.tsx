@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { ToolPage } from '../../../pages/ToolPage'
 import { ToolCard } from '../../ToolCard'
@@ -53,6 +53,28 @@ describe('工具 01 · 虚拟钢琴', () => {
     fireEvent.keyDown(window, { key: 'a' })
     expect(playNote).toHaveBeenLastCalledWith(72, expect.objectContaining({ timbre: 'piano' }))
     expect(screen.getByTestId('piano-last-note')).toHaveTextContent('C5')
+  })
+
+  it('虚拟钢琴与吉他指板按下（pointerdown）立即发声，随后的 click 不重复播放', () => {
+    const playNote = vi.spyOn(audioEngine, 'playNote').mockImplementation(() => undefined)
+    const first = renderTool('piano')
+    const key = screen.getByTestId('piano-key-60')
+    fireEvent.pointerDown(key, { pointerId: 1, pointerType: 'touch', button: 0 })
+    expect(playNote).toHaveBeenCalledTimes(1)
+    expect(playNote).toHaveBeenCalledWith(60, expect.objectContaining({ timbre: 'piano' }))
+    expect(screen.getByTestId('piano-last-note')).toHaveTextContent('C4')
+    fireEvent.click(key)
+    expect(playNote).toHaveBeenCalledTimes(1)
+    first.unmount()
+
+    playNote.mockClear()
+    renderTool('fretboard')
+    const cell = screen.getByTestId('fret-5-3')
+    fireEvent.pointerDown(cell, { pointerId: 2, pointerType: 'mouse', button: 0 })
+    expect(playNote).toHaveBeenCalledTimes(1)
+    expect(playNote).toHaveBeenCalledWith(48, expect.objectContaining({ timbre: 'guitar' }))
+    fireEvent.click(cell)
+    expect(playNote).toHaveBeenCalledTimes(1)
   })
 
   it('从课程带着和弦跳转过来时保留高亮，并且可以清除', () => {
@@ -218,14 +240,25 @@ describe('工具 05 · 音程与听音练习', () => {
 })
 
 describe('工具卡片与工具箱', () => {
-  it('五种工具都能在工具箱里找到入口', () => {
+  it('六种工具都能在工具箱里找到入口', () => {
     const ids = Object.keys(TOOLS_BY_ID)
-    expect(ids).toEqual(['piano', 'fretboard', 'chords', 'circle', 'ear-training'])
+    expect(ids).toEqual(['piano', 'fretboard', 'chords', 'circle', 'ear-training', 'metronome'])
     render(
       <MemoryRouter>
         <ToolCard tool={TOOLS_BY_ID.chords} />
       </MemoryRouter>,
     )
     expect(screen.getByRole('link', { name: /和弦探索器/ })).toHaveAttribute('href', '/tools/chords')
+
+    cleanup()
+    render(
+      <MemoryRouter>
+        <ToolCard tool={TOOLS_BY_ID.metronome} />
+      </MemoryRouter>,
+    )
+    const link = screen.getByRole('link', { name: /节拍器/ })
+    expect(link).toHaveAttribute('href', '/tools/metronome')
+    expect(link).toHaveTextContent('06')
+    expect(link).toHaveTextContent('调音器')
   })
 })

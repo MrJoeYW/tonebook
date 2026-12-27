@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react'
-import type { KeyboardEvent } from 'react'
+import type { KeyboardEvent, PointerEvent as ReactPointerEvent } from 'react'
+import { isPrimaryPointer, usePointerClickGuard } from '../lib/press'
 import {
   DOUBLE_FRET_MARKER,
   FRET_COUNT,
@@ -80,6 +81,7 @@ export function Fretboard({
     fret: Math.max(0, Math.min(maxFret, focusCell.fret)),
   }
   const cellRefs = useRef(new Map<string, SVGGElement>())
+  const clickGuard = usePointerClickGuard()
   const marksKey = (marks ?? []).map((m) => m.pc).join(',')
 
   // 高亮内容变化（例如从课程带着和弦跳转过来）时，把键盘焦点目标移到第一个高亮位置附近
@@ -94,6 +96,24 @@ export function Fretboard({
   }, [marksKey])
 
   const cellKey = (stringNo: number, fret: number) => `${stringNo}-${fret}`
+  const cellGuardKey = (stringNo: number, fret: number) => stringNo * 100 + fret
+
+  // 按下即发声（不等待 pointerup 后的 click）；紧随的 click 被吞掉，键盘 / 读屏仍走 click
+  const handlePointerDown = (
+    event: ReactPointerEvent<SVGGElement>,
+    pos: FretPosition,
+    mark: NoteRole | null,
+  ) => {
+    if (!interactive || !isPrimaryPointer(event)) return
+    clickGuard.markPointerDown(cellGuardKey(pos.string, pos.fret), event.pointerId ?? 0)
+    onPositionClick?.(pos, mark)
+  }
+
+  const handleClick = (pos: FretPosition, mark: NoteRole | null) => {
+    if (!interactive) return
+    if (clickGuard.shouldSuppressClick(cellGuardKey(pos.string, pos.fret))) return
+    onPositionClick?.(pos, mark)
+  }
 
   const moveFocus = (stringNo: number, fret: number) => {
     const next = {
@@ -301,7 +321,9 @@ export function Fretboard({
                 role={interactive ? 'button' : undefined}
                 tabIndex={interactive ? (isFocused ? 0 : -1) : undefined}
                 aria-label={interactive ? aria : undefined}
-                onClick={interactive ? () => onPositionClick?.(pos, mark) : undefined}
+                onPointerDown={interactive ? (event) => handlePointerDown(event, pos, mark) : undefined}
+                onClick={interactive ? () => handleClick(pos, mark) : undefined}
+                onContextMenu={interactive ? (event) => event.preventDefault() : undefined}
                 onKeyDown={interactive ? (event) => handleKeyDown(event, pos) : undefined}
                 onFocus={interactive ? () => setFocusCell({ string: stringNo, fret }) : undefined}
               >

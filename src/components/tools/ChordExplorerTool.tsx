@@ -17,6 +17,7 @@ import { ROLE_META } from '../../music/roles'
 import type { ChordQualityDef } from '../../music/model'
 import { HarmonyBoard } from '../HarmonyBoard'
 import { ListenButton } from '../ListenButton'
+import { PressButton } from '../PressButton'
 
 interface ChordSettings {
   root: string
@@ -195,14 +196,16 @@ export function ChordExplorerTool() {
 
       <div className="chord-notes-row" aria-label="和弦构成音">
         {selection.notes.map((note, i) => (
-          <button
+          <PressButton
             key={note.name}
             type="button"
             className="chord-note-card"
             style={{ '--chip-color': note.color, '--chip-soft': note.soft, '--chip-on': note.onColor } as CSSProperties}
-            onClick={() => {
+            onPress={() => {
               const midi = voicing[i]?.midi
-              if (midi !== undefined) audioEngine.playNote(midi, { duration: 1, timbre: 'piano' })
+              if (midi === undefined) return
+              audioEngine.resume()
+              audioEngine.playNote(midi, { duration: 1, timbre: 'piano' })
             }}
             aria-label={`${note.roleLabel} ${note.pretty}，${note.intervalLabel}，点击播放`}
           >
@@ -213,7 +216,7 @@ export function ChordExplorerTool() {
             <span className="tone-detail">
               {note.intervalLabel} · {note.solfege}
             </span>
-          </button>
+          </PressButton>
         ))}
       </div>
 
@@ -233,18 +236,21 @@ export function ChordExplorerTool() {
             <span className="control-label">从低到高的排列</span>
             <div className="voicing-chips voicing-chips-compact">
               {voicing.map((v, i) => (
-                <button
+                <PressButton
                   key={`${v.withOctave}-${i}`}
                   type="button"
                   className={`voicing-chip ${i === 0 ? 'is-bass' : ''}`}
                   style={{ '--chip-color': v.color, '--chip-soft': v.soft } as CSSProperties}
-                  onClick={() => audioEngine.playNote(v.midi, { duration: 1, timbre: 'piano' })}
+                  onPress={() => {
+                    audioEngine.resume()
+                    audioEngine.playNote(v.midi, { duration: 1, timbre: 'piano' })
+                  }}
                   aria-label={`${i === 0 ? '最低音，' : ''}${v.prettyOctave}，${v.roleLabel}，点击播放`}
                 >
                   {i === 0 && <span className="bass-flag">低音</span>}
                   <strong>{v.prettyOctave}</strong>
                   <span>{v.roleLabel}</span>
-                </button>
+                </PressButton>
               ))}
             </div>
           </div>

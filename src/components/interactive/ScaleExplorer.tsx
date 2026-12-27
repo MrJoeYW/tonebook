@@ -8,6 +8,7 @@ import { buildScale, scalePlayback } from '../../music/scales'
 import { ListenButton } from '../ListenButton'
 import { HarmonyBoard } from '../HarmonyBoard'
 import { OpenInToolButton } from '../OpenInToolButton'
+import { PressButton } from '../PressButton'
 
 type ScaleMode = 'major' | 'minor'
 
@@ -126,12 +127,15 @@ export function ScaleExplorer({ lessonId }: { lessonId?: string }) {
           const semitone = (note.pc - rootPc + 12) % 12
           const midi = baseMidi + semitone
           return (
-            <button
+            <PressButton
               key={note.name}
               type="button"
               className="degree-card"
               style={{ '--chip-color': note.color, '--chip-soft': note.soft } as CSSProperties}
-              onClick={() => audioEngine.playNote(midi, { duration: 0.85, timbre: 'piano' })}
+              onPress={() => {
+                audioEngine.resume()
+                audioEngine.playNote(midi, { duration: 0.85, timbre: 'piano' })
+              }}
               aria-label={`第 ${i + 1} 级，${note.pretty}，${note.solfege}，${note.intervalLabel}，点击播放`}
               data-testid={`degree-${i + 1}`}
             >
@@ -145,7 +149,7 @@ export function ScaleExplorer({ lessonId }: { lessonId?: string }) {
               <span className="degree-solfege">{note.solfege}</span>
               <span className="degree-interval">{note.intervalLabel}</span>
               {selection.degreeNames?.[i] && <span className="degree-name">{selection.degreeNames[i]}</span>}
-            </button>
+            </PressButton>
           )
         })}
       </div>

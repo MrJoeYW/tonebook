@@ -10,6 +10,7 @@ import { MODE_DEFS, buildMode, scalePlayback } from '../../music/scales'
 import { HarmonyBoard } from '../HarmonyBoard'
 import { ListenButton } from '../ListenButton'
 import { OpenInToolButton } from '../OpenInToolButton'
+import { PressButton } from '../PressButton'
 
 type SeventhId = 'maj7' | 'dom7' | 'm7' | 'm7b5'
 type LabTab = 'chords' | 'modes'
@@ -236,19 +237,22 @@ export function AdvancedLab({ lessonId }: { lessonId?: string }) {
             <span className="control-label">从低到高</span>
             <div className="voicing-chips">
               {voicing.map((v, i) => (
-                <button
+                <PressButton
                   key={`${v.withOctave}-${i}`}
                   type="button"
                   className={`voicing-chip ${i === 0 ? 'is-bass' : ''}`}
                   style={{ '--chip-color': v.color, '--chip-soft': v.soft } as CSSProperties}
-                  onClick={() => audioEngine.playNote(v.midi, { duration: 1, timbre: 'piano' })}
+                  onPress={() => {
+                    audioEngine.resume()
+                    audioEngine.playNote(v.midi, { duration: 1, timbre: 'piano' })
+                  }}
                   aria-label={`${i === 0 ? '最低音，' : ''}${v.prettyOctave}，${v.roleLabel}，点击播放`}
                   data-testid={`lab-voicing-${i}`}
                 >
                   {i === 0 && <span className="bass-flag">低音</span>}
                   <strong>{v.prettyOctave}</strong>
                   <span>{v.roleLabel}</span>
-                </button>
+                </PressButton>
               ))}
             </div>
           </div>
@@ -351,12 +355,15 @@ export function AdvancedLab({ lessonId }: { lessonId?: string }) {
                 {modeSelection.notes.map((note, i) => {
                   const semitone = (note.pc - modeRootPc + 12) % 12
                   return (
-                    <button
+                    <PressButton
                       key={note.name}
                       type="button"
                       className={`degree-card ${note.tag ? 'is-feature' : ''}`}
                       style={{ '--chip-color': note.color, '--chip-soft': note.soft } as CSSProperties}
-                      onClick={() => audioEngine.playNote(modeBaseMidi + semitone, { duration: 0.85, timbre: 'piano' })}
+                      onPress={() => {
+                        audioEngine.resume()
+                        audioEngine.playNote(modeBaseMidi + semitone, { duration: 0.85, timbre: 'piano' })
+                      }}
                       aria-label={`第 ${i + 1} 级 ${note.pretty}，${note.solfege}，${note.intervalLabel}${note.tag ? `，${note.tag}` : ''}，点击播放`}
                       data-testid={`mode-degree-${i + 1}`}
                     >
@@ -369,7 +376,7 @@ export function AdvancedLab({ lessonId }: { lessonId?: string }) {
                       <strong className="degree-note">{note.pretty}</strong>
                       <span className="degree-solfege">{note.solfege}</span>
                       <span className="degree-interval">{note.intervalLabel}</span>
-                    </button>
+                    </PressButton>
                   )
                 })}
               </div>

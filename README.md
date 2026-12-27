@@ -2,7 +2,7 @@
 
 把乐理，弹给你听。
 
-一个无需登录、使用浏览器本地保存进度的交互式中文乐理学习应用（英文名 **Tonebook**）。包含 11 节原创课程（其中节奏篇 3 节）、55 道即时反馈小练习、5 个交互工具，以及统一的乐理与节奏数据模型——同一组音会同时呈现在 SVG 钢琴、吉他指板、和弦卡片与五度圈上，同一段节奏会同时变成积木、拍点和声音。
+一个无需登录、使用浏览器本地保存进度的交互式中文乐理学习应用（英文名 **Tonebook**）。包含 11 节原创课程（其中节奏篇 3 节）、55 道即时反馈小练习、6 个交互工具（含节拍器与调音器），以及统一的乐理与节奏数据模型——同一组音会同时呈现在 SVG 钢琴、吉他指板、和弦卡片与五度圈上，同一段节奏会同时变成积木、拍点和声音。
 
 ## 快速开始
 
@@ -13,9 +13,9 @@ npm install
 npm run dev        # 启动开发服务器，默认 http://localhost:5173
 npm run build      # 类型检查并构建生产版本到 dist/
 npm run preview    # 本地预览生产构建
-npm test           # 运行 Vitest 测试（81 个用例）
+npm test           # 运行 Vitest 测试（142 个用例）
 npm run typecheck  # 仅运行 TypeScript 类型检查
-npm run tauri dev  # 桌面端（Tauri 2）开发预览
+npm run tauri dev  # Tauri 2 本地开发预览（可选）
 ```
 
 Android 客户端（Tauri 2）见下文「Tauri 2 客户端」一节，常用命令：
@@ -58,15 +58,18 @@ npx tauri android build --apk --debug --target aarch64  # Debug APK（自动使�
 - **第 5 课 · 节奏型、附点与切分**：节奏型练习场，含均匀四分、四分与八分、附点、切分音、三连音五种节奏型，支持含预备拍的播放与跟拍按钮；含 2 道听辨题。
 - **音频**：`src/audio/rhythm.ts` 使用 lookahead 调度器（25ms 轮询、提前约 0.2s 用 `AudioContext.currentTime` 排程），`audioEngine.playClick` 合成强 / 次强 / 弱三种点击音；`playAudioExample` 的 `rhythm` 组复用同一套排程。
 - **解锁**：节奏篇 3 课使用新 ID `lesson-9` / `lesson-10` / `lesson-11`，`lesson-9` 只需先完成 `lesson-2`；旧的 `lesson-3` 仍只依赖 `lesson-2`，老用户已完成的课程与进度不受影响。
-- 独立工具箱里的「节拍器」工具暂未加入（保留 5 个工具），后续计划移植已有的节拍器项目。
+- 独立工具箱里的「节拍器」已作为第 6 个工具落地（Web 版先上线，后续再打包进客户端）：见下文「工具箱」中的节拍器说明。
 
-### 工具箱（5 个独立工具）
+### 工具箱（6 个独立工具）
 
 - **虚拟钢琴** `/tools/piano`：C3–C6 SVG 钢琴，支持鼠标点击、电脑键盘（`A W S E D F T G Y H U J K`，`Z / X` 切换八度）、文字模式切换，显示最近弹奏的音名、唱名与频率；从课程跳转时会保留和弦 / 音阶高亮。
 - **吉他指板** `/tools/fretboard`：标准调弦 0–12 品；支持音阶（12 种）、和弦（8 种性质）、单音三种模式；圆点可切换“音名 / 音级（角色）”；点击任意弦品发声并显示弦号、品位、音名与角色。
 - **和弦探索器** `/tools/chords`：12 个根音、8 种三 / 七和弦性质、最多 4 种低音位置（转位）；钢琴与指板同步显示；URL 查询参数与工具设置都会保留当前和弦。
 - **五度圈** `/tools/circle`：可点击的 SVG 圆盘，支持方向键旋转；切换大调 / 关系小调、F♯ / G♭ 等音调；同步更新调号、相邻调、音阶与七个调内三和弦，并可播放音阶与 I–IV–V–I。
 - **音程与听音练习** `/tools/ear-training`：包含“音程对照”（与第 6 课相同的音程探索器）与“听音练习”（随机先后 / 同时播放两个音，从六个常用音程中选择；记录连对、最佳连对、正确率，并可重置统计）。
+- **节拍器** `/tools/metronome`：移植自 `metronome_app`，界面按拾音风格重做。BPM 10–300 圆盘（拖动圆环、± 长按连调、方向键、Tap Tempo、跟歌对齐）、拍号（2/4、3/4、4/4、5/4、6/8 快捷与 1–16 拍 × 1/2/4/8/16/32 自定义）、每拍强弱（重音 / 次强 / 弱拍 / 休止，点击循环）、每拍节奏型（10 种，点格子下方音符或长按拍子选择）与全局细分（11 种：四分、八分、十六分、三连音、十六分三连音、前八后十六、前十六后八、附点八分+十六分、十六分+附点八分、十六+八+十六、摇摆八分）、8 种 Web Audio 合成音色（清脆 / 木质 / 机械 / 电子 + 底鼓 / 军鼓 / 踩镲 / 叮叮镲四种架子鼓音色，无音频文件；重拍 / 次强 / 常规三档各自选择音色）、重拍振动（支持的设备生效）、定时停止、方案保存 / 载入（同名覆盖，最多 20 个）。另带**调音器**页签：麦克风 + YIN 基频检测，显示音名、频率与音分偏差，切走页签自动释放麦克风（需要 https 或 localhost）。
+  - 播放时尽量用 Screen Wake Lock 保持屏幕常亮；浏览器标签页切到后台时自动暂停（Web 端说明见下）。“跟歌对齐”用最后一次点按作为相位锚点，下一次开始播放时第一拍会接在按当前 BPM 推算出的下一拍上（2 秒内有效），播放中速度、拍号、强弱、节奏型与音色都可实时修改。
+  - 节拍器与调音器设置、预设保存在 `progress.toolSettings.metronome`，随进度备份 / 导入一起迁移；课程暂不与节拍器联动。
 
 ### 联动、进度与记录
 
@@ -74,16 +77,25 @@ npx tauri android build --apk --debug --target aarch64  # Debug APK（自动使�
 - **学习进度**：课程访问、最好成绩、尝试次数、课后任务勾选、错题本、听音统计与工具设置均保存在 `localStorage`（键 `tonebook:progress:v1`；旧键 `yueli-shoutie:progress:v1` 会在首次读取时自动迁移）；损坏的数据会被安全回退为空进度。
 - **解锁规则**：第 1 课默认开放，之后每课需完成前置课程的小练习（≥60%）；首页显示总体进度、可继续的下一课、各课状态与错题本。
 - **首页学习记录**：展示最近错题（题干、你的答案、正确答案、解析）与听音练习统计，可清空错题本。
-- **进度备份与恢复**：首页「备份与恢复学习进度」可以把学习进度、错题本、听音统计和工具设置导出为 JSON（生成备份 / 复制到剪贴板 / 下载 `tonebook-progress.json`），在另一台设备粘贴后「导入并覆盖当前进度」即可恢复；无效内容会给出具体错误且不会覆盖现有进度。手机端 WebView 里推荐用「复制」保存文本。
+- **进度备份与恢复**：首页「备份与恢复学习进度」可以把学习进度、错题本、听音统计和工具设置（含节拍器设置与预设）导出为 JSON（生成备份 / 复制到剪贴板 / 下载 `tonebook-progress.json`），在另一台设备粘贴后「导入并覆盖当前进度」即可恢复；无效内容会给出具体错误且不会覆盖现有进度。手机端 WebView 里推荐用「复制」保存文本。
+- **节拍器的 Web 端边界**：浏览器标签页切到后台或锁屏时播放会自动暂停（界面有提示），避免定时器被节流后节拍错乱；Screen Wake Lock 在支持的浏览器 / HTTPS 下用于播放时保持屏幕常亮；麦克风调音需要 https 或 localhost（本机调试可用 `http://localhost:5173`，手机通过局域网 http 访问时调音器会提示不可用）。后续打包 Android 客户端时再评估原生前台服务实现后台播放。
 
 ### Tauri 2 客户端（Android 优先）
 
-- 桌面端与 Android 共用同一套前端与 `src-tauri/` 配置：`productName` 为「拾音」、`identifier` 为 `com.tonebook.app`、版本 `1.0.0`；Windows 桌面窗口默认 1280×860（最小 960×680）。
+- Android 与前端共用同一套前端与 `src-tauri/` 配置：`productName` 为「拾音」、`identifier` 为 `com.tonebook.app`、版本 `1.0.0`。
 - Android 工程位于 `src-tauri/gen/android`：包名 `com.tonebook.app`、应用名「拾音」、`minSdk 24`、`compileSdk / targetSdk 37`、Kotlin 2.2.10、AGP 9.5.2、Gradle 9.9.2；图标由 `public/favicon.svg` 通过 `npx tauri icon public/favicon.svg` 生成。
 - **移动端适配（安全区）**：实测 Android WebView（Chrome 133）中 CSS `env(safe-area-inset-*)` 恒为 0，因此由原生层处理——`MainActivity.kt` 在 `enableEdgeToEdge()` 后用 `ViewCompat.setOnApplyWindowInsetsListener` 给内容区域加系统栏 / 刘海 / 输入法内边距，并把背景设为 `#F7F2E8`、状态栏与导航栏图标设为深色（浅色主题，`values/themes.xml` 与 `values-night/themes.xml` 统一为 `Theme.Material3.Light.NoActionBar`）。CSS 的 `viewport-fit=cover` 与 `env(safe-area-inset-*)` 仍保留，用于普通浏览器 / iOS 作为回退。
 - **Android 返回键**：由 Tauri / Wry 的 `WryActivity` 处理——应用内有历史记录时返回上一页，回到首页后再按才退出（已在模拟器验证）。
-- **Release APK**：`release/Tonebook-1.0.0-arm64.apk`（约 11 MB，仅 `arm64-v8a`，APK Signature Scheme v2 签名，可用 `apksigner verify` 校验）。签名 keystore 位于 `C:\Users\MrJoe\.tonebook\keystore\tonebook-upload.jks`（alias `tonebook`），`src-tauri/gen/android/keystore.properties`（被 `.gitignore` 忽略）指向它；**请备份整个 `.tonebook\keystore` 文件夹，丢失后将无法覆盖升级已安装的 App**。`app/build.gradle.kts` 会读取 `keystore.properties` 为 release 构建签名（文件不存在时自动跳过签名配置，不影响他人构建 debug 包）。
-- **验证情况**：在 `AOSP_API36`（Android 16 / API 36，x86_64）模拟器上安装 debug 包验证了：离线冷启动、首页与课程页渲染、安全区避让、状态栏与手势条、应用内返回键、节奏篇三课交互与播放 / 停止、听辨题播放、进度导出面板；发布包（aarch64）已通过 `apksigner verify` 校验，尚未在 arm64 真机上安装，需要你用平板 / 手机实测音频与手感。
+- **Release APK（旧版，无节拍器）**：`release/Tonebook-1.0.0-arm64.apk`（约 11 MB，仅 `arm64-v8a`，APK Signature Scheme v2 签名，可用 `apksigner verify` 校验）。签名 keystore 位于 `C:\Users\MrJoe\.tonebook\keystore\tonebook-upload.jks`（alias `tonebook`），`src-tauri/gen/android/keystore.properties`（被 `.gitignore` 忽略）指向它；**请备份整个 `.tonebook\keystore` 文件夹，丢失后将无法覆盖升级已安装的 App**。`app/build.gradle.kts` 会读取 `keystore.properties` 为 release 构建签名（文件不存在时自动跳过签名配置，不影响他人构建 debug 包）。
+- **M1.5 节拍器测试 APK（2026-12-27，含节拍器）**：`release/Tonebook-1.0.0-arm64-m1.5.apk`（11,630,503 bytes ≈ 11.09 MB，仅 `arm64-v8a`，versionName `1.0.0` / versionCode `1000000`，与旧包同一证书 `CN=Tonebook`，可直接覆盖安装旧版并保留本地进度；`apksigner verify` V2 通过；SHA-256 `9A104C2ADC0730812EB3C02B8F1070BE19E75371541C9D3259CB05A783173F12`）。包含节拍器（8 种合成音色、重拍 / 次强 / 常规三档音色、调音器、跟歌对齐、定时、预设）、激活拍描边修复与文案精简；`AndroidManifest.xml` 新增 `RECORD_AUDIO`、`MODIFY_AUDIO_SETTINGS`、`VIBRATE` 权限（调音器麦克风与重拍振动；WebView 的音频采集请求由 Wry `RustWebChromeClient` 转成 Android 运行时权限申请）。WebView 中麦克风权限、振动与后台 / 锁屏行为仍待实机确认。
+- **M1.5 修复版测试 APK（2026-12-27，含 6.4 A / B 修复）**：`release/Tonebook-1.0.0-arm64-m1.5.1.apk`（11,631,015 bytes ≈ 11.09 MB，仅 `arm64-v8a`，versionName `1.0.0` / versionCode `1000000`，同一证书 `CN=Tonebook`，可直接覆盖安装旧版并保留进度；`apksigner verify` V2 通过；SHA-256 `FDF422854773A9F986DBA52538970927AB3ED4666635134D1B7453D2C68D8276`）。修复课程小练习跨课状态串扰、钢琴 / 指板按下即响（pointerdown + 首击 AudioContext 预热）、节拍器统一 AudioContext 时钟域与点击音尾音 / 响度归一化；新增对应回归测试（共 141 个用例）。
+- **M1.5 二轮修复版测试 APK（2026-12-27，最新）**：`release/Tonebook-1.0.0-arm64-m1.5.2.apk`（11,631,423 bytes ≈ 11.09 MB，仅 `arm64-v8a`，versionName `1.0.0` / versionCode `1000000`，同一证书 `CN=Tonebook`，可直接覆盖安装；`apksigner verify` V2 通过；SHA-256 `81B6790EB170935F95B5E43B043C20CE3600A93EFE3AC217EB864C060A69A0C7`）。修复长按琴键超过 1 秒后抬起仍会再响一次的问题（pointerId 跟踪 + 抬起后宽限清理 click）；节拍器最高速度 400 → 300 BPM；全局细分由 7 种扩充到 11 种（补十六分三连音、十六分+附点八分、十六+八+十六、摇摆八分）；共 142 个用例通过。
+- **验证情况**：在 `AOSP_API36`（Android 16 / API 36，x86_64）模拟器上安装 debug 包验证了：离线冷启动、首页与课程页渲染、安全区避让、状态栏与手势条、应用内返回键、节奏篇三课交互与播放 / 停止、听辨题播放、进度导出面板；旧发布包（aarch64）已在 arm64 真机安装（课程逐步解锁中未测完）；M1.5 测试包已由用户实机手动测试，反馈的问题已修复并重打 `m1.5.1` 修复版，待实机复测确认。
+- **已修复的手动测试问题（2026-12-27，待实机复测确认）**：
+  - 课程小练习跨课状态串扰：`LessonPage` 为 `Quiz` / `LessonInteractive` / `LessonAnimation` 加 `key={lesson.id}`，SPA 切课不残留上一课答题 / 结果页状态。
+  - 乐器触发延迟：钢琴 / 指板及课程内复用组件改为 `pointerdown` 立即发声（吞掉随后的 click 防止双触发，长按超过 1 秒后抬起也不重复响；保留键盘 / 读屏 click 兜底），其它点按发声控件统一用 `PressButton`，首次手势预热 AudioContext。
+  - 节拍器听感不稳：`MetronomePlayer` 全部改用 `audioEngine.currentTime()` 音频时钟域，同拍细分一次算好绝对起播时刻，`playMetronomeClick` 直接按绝对 `at` 起播；8 种音色尾音统一限制到 0.1s 并静态归一化响度。
+  - 详细修复记录、测试与 APK 校验见 `docs/方案-v2.md` 3.5 / 6.4；实际听感、触控延迟与其余真机项目需在 `m1.5.1` 上确认。
 - **构建环境**：Rust 1.101（含 4 个 Android target）、`NDK_HOME=D:\Android\ndk\28.2.13676358`、`ANDROID_HOME=D:\Android`（platforms 36 / 37.0、build-tools 36 / 37、platform-tools）、JDK 17、VS 2022 生成工具；Rust 依赖走 rsproxy 镜像（`~/.cargo/config.toml`），Gradle 下载走本机代理（`~/.gradle/gradle.properties`）。
 
 ### 可访问性与交互细节
@@ -118,7 +130,7 @@ npx tauri android build --apk --debug --target aarch64  # Debug APK（自动使�
 
 ## 目录结构
 
-仓库顶层：`src/`（前端、课程内容与测试）、`src-tauri/`（Tauri 2 桌面 / Android 工程）、`docs/`（方案与归档）、`release/`（本地 APK 产物，已被 `.gitignore` 忽略，不入库）。本地目录名不影响 git、构建与打包（详见 [v2 方案](docs/方案-v2.md)）。
+仓库顶层：`src/`（前端、课程内容与测试）、`src-tauri/`（Tauri 2 Android 工程）、`docs/`（方案与归档）、`release/`（本地 APK 产物，已被 `.gitignore` 忽略，不入库）。本地目录名不影响 git、构建与打包（详见 [v2 方案](docs/方案-v2.md)）。
 
 ```text
 src/
@@ -130,12 +142,14 @@ src/
     index.ts              课程注册、模块分组、前后课与解锁文案
     types.ts              课程 / 题目（choice / piano / listen）/ 动画 / 交互类型
     tools.ts, progressions.ts
-  music/                  统一乐理引擎（含 __tests__/music.test.ts），rhythm.ts 为节奏数据层
-                          （含 __tests__/rhythm.test.ts）
+  music/                  统一乐理引擎（含 __tests__/music.test.ts），rhythm.ts 为节奏数据层，
+                          metronome.ts 为节拍器 / Tap Tempo / 预设数据层（各有对应测试）
   audio/
     engine.ts             Web Audio API 合成引擎（钢琴 / 吉他音色 + 节拍器点击音，无采样文件）
     playExample.ts        按组排程播放课程音频示例（支持乐音组与节奏组）
     rhythm.ts             playRhythm：lookahead 调度器，支持 BPM、拍号、预备拍、循环与每拍回调
+    metronome.ts          连续节拍器播放器：lookahead 调度、实时更新、遍及每拍节奏型、跟歌对齐相位锚点
+    tuner.ts              调音器：YIN 基频检测（纯函数）与麦克风采集会话
   progress/
     store.ts              localStorage 持久化（订阅式外部 store，含旧键一次性迁移）
     logic.ts              解锁与完成状态
@@ -145,20 +159,22 @@ src/
     NoteGlyph.tsx         SVG 音符 / 休止符图形与时值配色
     LessonAnimation.tsx   11 种步骤化 SVG 动画（新增 rhythmValues / timeSignature / rhythmPatterns）
     LessonInteractive.tsx 按课程数据分发到 11 个交互组件
-    Quiz.tsx, ListenButton.tsx, RhythmListenButton.tsx, RoleLegend.tsx, Layout.tsx, Icon.tsx, ToolCard.tsx
+    Quiz.tsx, ListenButton.tsx, RhythmListenButton.tsx, PressButton.tsx, RoleLegend.tsx, Layout.tsx, Icon.tsx, ToolCard.tsx
     interactive/          NoteFinder, SemitoneLab, RhythmBarBuilder, MeterLab, RhythmPatternLab,
                           IntervalBuilder, ScaleExplorer, TriadBuilder, ProgressionPlayer,
                           CircleExplorer, AdvancedLab
-    tools/                PianoTool, FretboardTool, ChordExplorerTool, EarTrainer, EarTrainingTool
+    tools/                PianoTool, FretboardTool, ChordExplorerTool, EarTrainer, EarTrainingTool,
+                          MetronomeTool, MetronomeDial, MetronomePanes, MetronomeTuner, MetronomeGlyph
   pages/                  HomePage, LessonPage, ToolsHubPage, ToolPage, NotFoundPage
-  styles/                 tokens / layout / lesson / instruments / interactive / tools / rhythm / responsive
-  lib/                    hooks（标题、减少动态效果、session 状态、步骤轮播等）与联动参数
+  styles/                 tokens / layout / lesson / instruments / interactive / tools / rhythm /
+                          metronome / responsive
+  lib/                    hooks（标题、减少动态效果、session 状态、步骤轮播等）、联动参数与 press（pointerdown 立即响应 / click 去重）
   test/setup.ts           Vitest + Testing Library 配置
 ```
 
 ## 测试
 
-`npm test` 运行 81 个自动化用例，覆盖[初版方案](docs/archive/初版方案.md)与 [v2 方案](docs/方案-v2.md)中的验收点：
+`npm test` 运行 142 个自动化用例，覆盖[初版方案](docs/archive/初版方案.md)与 [v2 方案](docs/方案-v2.md)中的验收点：
 
 - **乐理计算**（`src/music/__tests__/music.test.ts`）
   - C 大三和弦 = C–E–G；A 小三和弦 = A–C–E；角色与音程标签正确。
@@ -176,8 +192,32 @@ src/
   - 60% 通过线、解锁链、最好成绩、任务勾选、错题去重与上限、听音统计、工具设置。
   - 重新加载模块模拟刷新后进度仍在；旧存储键 `yueli-shoutie:progress:v1` 自动迁移；损坏的 localStorage 数据不会导致崩溃。
   - 导出 JSON 并导入到清空后的进度里可完整恢复；无效 JSON、缺字段、脏数据分别给出错误或安全清洗，不会误覆盖现有进度；首页备份面板可生成、粘贴导入并提示错误。
+- **节拍器数据层**（`src/music/__tests__/metronome.test.ts`）
+  - BPM 10–300 取整与速度术语阈值；每拍秒数换算。
+  - Tap Tempo：预备 / 采集 / 锁定、异常间隔剔除、快速变速、超时重置与滑动窗口。
+  - 每拍强弱循环（弱 → 次强 → 重音 → 休止）；常用拍号默认强弱与改拍数时的保留 / 补齐。
+  - 十一种全局细分（含十六分三连音、短长附点、十六+八+十六、摇摆八分）、十种每拍节奏型的发声格子；四分音符拍跟随全局细分。
+  - 八种合成音色（四种点击 + 底鼓 / 军鼓 / 踩镲 / 叮叮镲）；旧设置缺少「次强音色」时沿用常规音色。
+  - 设置清洗（脏数据回退）、预设保存 / 同名覆盖 / 上限 20 个 / 删除、摘要（次强与常规不同时单独列出）与倒计时格式化。
+- **节拍器调度与调音器**（`src/audio/__tests__/metronome.test.ts`、`src/audio/__tests__/engine.test.ts`、`src/audio/__tests__/tuner.test.ts`）
+  - 120 BPM lookahead 排程（0.08s 提前量、每 0.5s 一拍），重音 / 次强 / 弱拍音色与力度，界面拍点回调与小节计数。
+  - 重拍、次强、常规拍分别使用各自选择的音色（8 种合成音色均可分配）与 1 / 0.82 / 0.64 力度。
+  - 休止拍整拍静音；每拍八分、三连音、十六分与全局三连音细分的电子轻拍。
+  - 播放中实时更新速度与强弱拍；停止后清理排程与视觉定时器。
+  - 跟歌对齐：以最后点按为锚点推算首拍、2 秒有效期、后续各拍保持等距网格。
+  - 时钟域与漂移：每次 tick 只读一次音频时钟、同拍细分共享基准、120 BPM 连续 64 拍绝对时间严格等距；引擎按绝对 `at` 起播、8 种音色尾音统一不超过 0.1s、`when` 兼容路径。
+  - YIN：A4 440Hz、E2、E4、含泛音复合音、静音 / 极弱 / 白噪声拒绝；频率 → 音名与音分；无麦克风 / 权限拒绝的错误码。
+- **节拍器界面**（`src/components/tools/__tests__/metronome.test.tsx`）
+  - 默认 4/4、120 BPM 与四个拍子格的重音-弱拍-次强-弱拍；开始 / 停止、拍点高亮与设置持久化。
+  - ± 按钮、方向键与圆盘滑块调速（含 10 / 300 边界）；点击拍子循环强弱并保存。
+  - 节奏型抽屉：10 种选项、选择后更新该拍、Esc / 关闭按钮、长按 520ms 打开且不误切强弱。
+  - 拍号：快捷拍号套用常用强弱、± 改拍数保留编辑、改分母、重置强弱、全局细分切换。
+  - 重拍 / 次强 / 常规三组音色选择（各 8 种，共 24 个单选项）、选中试听力度与保存、试听按钮；重拍振动开关；定时启用、剩余时间显示与到点自动停止。
+  - 预设保存 / 载入 / 同名覆盖 / 空名称自动命名 / 删除。
+  - Tap Tempo 测速、跟歌对齐开关 / 点拍 / 已对齐状态 2 秒后失效 / 开始时传入锚点；调音器无麦克风环境提示与切走页签释放。
 - **交互与联动**（`src/components/__tests__/instruments.test.tsx`、`src/components/__tests__/rhythm.test.tsx`、`src/components/tools/__tests__/tools.test.tsx`、`src/pages/__tests__/pages.test.tsx`）
-  - 点击钢琴键 / 吉他品位显示音名与唱名 / 弦品音名，并回调正确数据。
+  - 点击钢琴键 / 吉他品位显示音名与唱名 / 弦品音名，并回调正确数据；pointerdown 按下立即触发、随后的 click 不重复触发、长按超过 1 秒抬起也不重复响、多指独立与键盘操作仍可用。
+  - 跨课路由切换不残留上一课小练习状态（通过第 1 课进入第 2 课、再进入第 3 课均显示本课第 1 题，进度与锁定状态一致）。
   - 三和弦搭建台、音阶探索器、和弦进行、进阶实验室中钢琴与指板同步。
   - 五度圈切换调后调号、音阶、和弦列表同步更新；关系小调与等音调切换。
   - 音符时值搭建台：默认填满 4 拍、已满 / 放不下的具体提示、撤销与清空、快速填入、BPM 调节、播放 / 停止。
@@ -188,9 +228,9 @@ src/
   - 未解锁课程显示锁定说明，通过前置课程后自动解锁。
   - 节奏篇顺序与解锁：`lesson-9` 依赖 `lesson-2`、节奏课依次解锁、旧 `lesson-3` 仍可直接进入、首页下一课指向第 3 课节奏课。
   - 从课程打开工具保留当前和弦，返回时恢复滚动位置；刷新后进度仍在。
-  - 虚拟钢琴电脑键盘输入、指板点击与角色切换、和弦探索器转位、听音练习先播放后作答。
+  - 虚拟钢琴电脑键盘输入、指板点击与角色切换、和弦探索器转位、听音练习先播放后作答；虚拟钢琴 / 指板工具按下即发声且 click 不重复播放。
 
-此外在真实 Chrome 中验证了键盘焦点移动、SVG 命中区域、返回课程滚动恢复、音频状态切换以及 1440 / 1024 / 768 / 390 视口无页面横向溢出。
+此外在真实 Chrome 中验证了键盘焦点移动、SVG 命中区域、返回课程滚动恢复、音频状态切换以及 1440 / 1024 / 768 / 390 视口无页面横向溢出。节拍器另用无头 Chrome 实测：真实点击开始 / 停止、拍点高亮轮转、节奏型抽屉、音色 / 调音器 / 定时 / 预设页签、伪麦克风下的调音器状态，以及 1440 / 1024 / 768 / 390 视口与 6 拍 / 16 拍时无页面横向溢出。
 
 ## 默认决策与首版范围
 
@@ -198,10 +238,10 @@ src/
 
 - 课程正文全部原创重写；Musicca、MusicTheory.net、Teoria 与自由派音乐理论仅作为课程结构与交互设计参考，未复制正文、图片、音频或播放器。
 - 主色角色体系固定；字母音名为主、唱名为辅；桌面和平板横屏优先，同时保证手机可用。
-- 首版**不包含**：麦克风识别、MIDI 输入、云端账户、社交排行榜、教师后台、用户上传课程、真实乐器采样、完整爵士 / 古典理论库。
-- 音频为 Web Audio API 实时合成（三角波 / 正弦波 / 锯齿波 + 包络与滤波），不依赖采样文件；首次点击后解锁音频上下文。
+- 首版**不包含**：麦克风识别（v2 的调音器仅做单音基频检测，不做麦克风记谱或听辨评分）、MIDI 输入、云端账户、社交排行榜、教师后台、用户上传课程、真实乐器采样、完整爵士 / 古典理论库。
+- 音频为 Web Audio API 实时合成（三角波 / 正弦波 / 锯齿波 / 方波 + 包络、滤波与噪声 + 包络），不依赖采样文件；首次点击后解锁音频上下文。节拍器的 8 种点击音色同样是实时合成（清脆 / 木质 / 机械 / 电子，以及底鼓 / 军鼓 / 踩镲 / 叮叮镲四种架子鼓音色），重拍 / 次强 / 常规三档可分别选择。
 - 课程解锁以“完成前置课程小练习”为依据；错题与进度只保存在当前浏览器，清除浏览器数据会一并清除。
-- 节奏篇（v2）：放在准备篇之后作为模块 02，共 3 课（新 ID `lesson-9` / `lesson-10` / `lesson-11`，旧 ID 不变，课号顺延为 3–5 与 6–11）；接受 `listen` 听辨题型；课内交互自带节奏播放，独立“节拍器”工具箱暂缓，后续移植已有节拍器项目；客户端与静态网页版方案见 [v2 方案](docs/方案-v2.md)。
+- 节奏篇（v2）：放在准备篇之后作为模块 02，共 3 课（新 ID `lesson-9` / `lesson-10` / `lesson-11`，旧 ID 不变，课号顺延为 3–5 与 6–11）；接受 `listen` 听辨题型；课内交互自带节奏播放。独立「节拍器」已作为工具箱第 6 个工具落地（M1.5，先 Web 版）：保留调音器与跟歌对齐，练习统计 / 练琴日历后置，人声数拍与社区 WebView 不移植；课程暂不与节拍器联动；后续再打包进 Android 客户端。客户端与静态网页版方案见 [v2 方案](docs/方案-v2.md)。
 
 ## 文档
 

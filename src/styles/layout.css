@@ -852,7 +852,7 @@ a.lesson-card:hover {
 }
 
 .home-tools .tool-grid {
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
 .tool-grid-hub {
@@ -914,6 +914,11 @@ a.lesson-card:hover {
 .tool-card-ear-training .tool-icon {
   background: #e9e2ff;
   color: #5230b5;
+}
+
+.tool-card-metronome .tool-icon {
+  background: #f8e8c8;
+  color: #8a5a12;
 }
 
 .tool-num {
