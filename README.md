@@ -95,16 +95,19 @@ npx tauri android build --apk --debug --target aarch64  # Debug APK（自动使�
 - Android 工程位于 `src-tauri/gen/android`：包名 `com.tonebook.app`、应用名「拾音」、`minSdk 24`、`compileSdk / targetSdk 37`、Kotlin 2.2.10、AGP 9.5.2、Gradle 9.9.2；图标由 `public/favicon.svg` 通过 `npx tauri icon public/favicon.svg` 生成。
 - **移动端适配（安全区）**：实测 Android WebView（Chrome 133）中 CSS `env(safe-area-inset-*)` 恒为 0，因此由原生层处理——`MainActivity.kt` 在 `enableEdgeToEdge()` 后用 `ViewCompat.setOnApplyWindowInsetsListener` 给内容区域加系统栏 / 刘海 / 输入法内边距，并把背景设为 `#F7F2E8`、状态栏与导航栏图标设为深色（浅色主题，`values/themes.xml` 与 `values-night/themes.xml` 统一为 `Theme.Material3.Light.NoActionBar`）。CSS 的 `viewport-fit=cover` 与 `env(safe-area-inset-*)` 仍保留，用于普通浏览器 / iOS 作为回退。
 - **Android 返回键**：由 Tauri / Wry 的 `WryActivity` 处理——应用内有历史记录时返回上一页，回到首页后再按才退出（已在模拟器验证）。
-- **Release APK（旧版，无节拍器）**：`release/Tonebook-1.0.0-arm64.apk`（约 11 MB，仅 `arm64-v8a`，APK Signature Scheme v2 签名，可用 `apksigner verify` 校验）。签名 keystore 位于 `C:\Users\MrJoe\.tonebook\keystore\tonebook-upload.jks`（alias `tonebook`），`src-tauri/gen/android/keystore.properties`（被 `.gitignore` 忽略）指向它；**请备份整个 `.tonebook\keystore` 文件夹，丢失后将无法覆盖升级已安装的 App**。`app/build.gradle.kts` 会读取 `keystore.properties` 为 release 构建签名（文件不存在时自动跳过签名配置，不影响他人构建 debug 包）。
-- **M1.5 节拍器测试 APK（2026-12-27，含节拍器）**：`release/Tonebook-1.0.0-arm64-m1.5.apk`（11,630,503 bytes ≈ 11.09 MB，仅 `arm64-v8a`，versionName `1.0.0` / versionCode `1000000`，与旧包同一证书 `CN=Tonebook`，可直接覆盖安装旧版并保留本地进度；`apksigner verify` V2 通过；SHA-256 `9A104C2ADC0730812EB3C02B8F1070BE19E75371541C9D3259CB05A783173F12`）。包含节拍器（8 种合成音色、重拍 / 次强 / 常规三档音色、调音器、跟歌对齐、定时、预设）、激活拍描边修复与文案精简；`AndroidManifest.xml` 新增 `RECORD_AUDIO`、`MODIFY_AUDIO_SETTINGS`、`VIBRATE` 权限（调音器麦克风与重拍振动；WebView 的音频采集请求由 Wry `RustWebChromeClient` 转成 Android 运行时权限申请）。WebView 中麦克风权限、振动与后台 / 锁屏行为仍待实机确认。
-- **M1.5 修复版测试 APK（2026-12-27，含 6.4 A / B 修复）**：`release/Tonebook-1.0.0-arm64-m1.5.1.apk`（11,631,015 bytes ≈ 11.09 MB，仅 `arm64-v8a`，versionName `1.0.0` / versionCode `1000000`，同一证书 `CN=Tonebook`，可直接覆盖安装旧版并保留进度；`apksigner verify` V2 通过；SHA-256 `FDF422854773A9F986DBA52538970927AB3ED4666635134D1B7453D2C68D8276`）。修复课程小练习跨课状态串扰、钢琴 / 指板按下即响（pointerdown + 首击 AudioContext 预热）、节拍器统一 AudioContext 时钟域与点击音尾音 / 响度归一化；新增对应回归测试（共 141 个用例）。
-- **M1.5 二轮修复版测试 APK（2026-12-27，最新）**：`release/Tonebook-1.0.0-arm64-m1.5.2.apk`（11,631,423 bytes ≈ 11.09 MB，仅 `arm64-v8a`，versionName `1.0.0` / versionCode `1000000`，同一证书 `CN=Tonebook`，可直接覆盖安装；`apksigner verify` V2 通过；SHA-256 `81B6790EB170935F95B5E43B043C20CE3600A93EFE3AC217EB864C060A69A0C7`）。修复长按琴键超过 1 秒后抬起仍会再响一次的问题（pointerId 跟踪 + 抬起后宽限清理 click）；节拍器最高速度 400 → 300 BPM；全局细分由 7 种扩充到 11 种（补十六分三连音、十六分+附点八分、十六+八+十六、摇摆八分）；共 142 个用例通过。
-- **验证情况**：在 `AOSP_API36`（Android 16 / API 36，x86_64）模拟器上安装 debug 包验证了：离线冷启动、首页与课程页渲染、安全区避让、状态栏与手势条、应用内返回键、节奏篇三课交互与播放 / 停止、听辨题播放、进度导出面板；旧发布包（aarch64）已在 arm64 真机安装（课程逐步解锁中未测完）；M1.5 测试包已由用户实机手动测试，反馈的问题已修复并重打 `m1.5.1` 修复版，待实机复测确认。
-- **已修复的手动测试问题（2026-12-27，待实机复测确认）**：
+- **Android 签名**：发布 keystore 位于 `C:\Users\MrJoe\.tonebook\keystore\tonebook-upload.jks`（alias `tonebook`），`src-tauri/gen/android/keystore.properties`（被 `.gitignore` 忽略）指向它；**请备份整个 `.tonebook\keystore` 文件夹，丢失后将无法覆盖升级已安装的 App**。`app/build.gradle.kts` 会读取 `keystore.properties` 为 release 构建签名（文件不存在时自动跳过签名配置，不影响他人构建 debug 包）。
+- 历史 M1.5 测试包（`m1.5` / `m1.5.1` / `m1.5.2` 与旧版 APK）已归档到 `release/archive/`，记录见 `docs/archive/M1.5-节拍器与修复记录.md`。
+- **正式版 v1.0.0 发布产物（2026-12-27，本地 `release/`，不入库）**：
+  - `release/Tonebook-1.0.0-arm64.apk`（Android arm64-v8a，已签名；11,630,935 bytes ≈ 11.09 MB；versionName `1.0.0` / versionCode `1000000`；证书 `CN=Tonebook`；SHA-256 `9781F69C1B74384B81A5CE8D13A2E74C6A00A455B43EC642F874655FD8B8AE9A`）。
+  - `release/Tonebook-1.0.0-windows-x64-setup.exe`（Windows x64 NSIS 安装包；2,216,483 bytes ≈ 2.11 MB；SHA-256 `930828CDF59FDCA66390D637730BA74D1333AE9FB212D1D42CEEC4BAFA885A2C`）。
+  - `release/Tonebook-1.0.0-windows-x64-portable.exe`（Windows x64 免安装可执行文件；8,868,864 bytes ≈ 8.46 MB；SHA-256 `0F8D2261E49D9A32F241B9C8271441BA38AAFA0F35F7C01B21EE43A60A05CB22`）。
+  - 历史测试 APK 已移入 `release/archive/`；完整说明见 [docs/发布说明-v1.0.md](docs/发布说明-v1.0.md)。
+- **验证情况**：在 `AOSP_API36`（Android 16 / API 36，x86_64）模拟器上安装 debug 包验证了离线冷启动、首页与课程页渲染、安全区避让、状态栏与手势条、应用内返回键、节奏篇三课交互与播放 / 停止、听辨题播放、进度导出面板；M1.5 测试包已由用户实机手动测试并修复反馈问题（跨课串扰、按下即响 / 长按不重复、节拍器时钟与音色尾音、BPM 上限 300、11 种全局细分）；正式版 APK 已重新构建并通过 `apksigner verify` / `aapt2 dump badging` 校验，Windows NSIS EXE 已通过 `npx tauri build --bundles nsis` 构建。
+- **已修复的手动测试问题（2026-12-27）**：
   - 课程小练习跨课状态串扰：`LessonPage` 为 `Quiz` / `LessonInteractive` / `LessonAnimation` 加 `key={lesson.id}`，SPA 切课不残留上一课答题 / 结果页状态。
   - 乐器触发延迟：钢琴 / 指板及课程内复用组件改为 `pointerdown` 立即发声（吞掉随后的 click 防止双触发，长按超过 1 秒后抬起也不重复响；保留键盘 / 读屏 click 兜底），其它点按发声控件统一用 `PressButton`，首次手势预热 AudioContext。
   - 节拍器听感不稳：`MetronomePlayer` 全部改用 `audioEngine.currentTime()` 音频时钟域，同拍细分一次算好绝对起播时刻，`playMetronomeClick` 直接按绝对 `at` 起播；8 种音色尾音统一限制到 0.1s 并静态归一化响度。
-  - 详细修复记录、测试与 APK 校验见 `docs/方案-v2.md` 3.5 / 6.4；实际听感、触控延迟与其余真机项目需在 `m1.5.1` 上确认。
+  - 详细修复记录、测试与 APK 历史见 `docs/archive/M1.5-节拍器与修复记录.md` 与 `docs/archive/方案-v2-开发记录至v1.0.md`。
 - **构建环境**：Rust 1.101（含 4 个 Android target）、`NDK_HOME=D:\Android\ndk\28.2.13676358`、`ANDROID_HOME=D:\Android`（platforms 36 / 37.0、build-tools 36 / 37、platform-tools）、JDK 17、VS 2022 生成工具；Rust 依赖走 rsproxy 镜像（`~/.cargo/config.toml`），Gradle 下载走本机代理（`~/.gradle/gradle.properties`）。
 
 ### 可访问性与交互细节
