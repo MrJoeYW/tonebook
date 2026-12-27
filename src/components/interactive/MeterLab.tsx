@@ -149,7 +149,6 @@ export function MeterLab() {
             </span>
             <h3 data-testid="meter-name">{def.name}</h3>
           </div>
-          <p>{def.summary}</p>
         </div>
         <div className="meter-accent-readout" data-testid="meter-accent-text">
           <span className="control-label">强弱规律</span>
@@ -214,22 +213,6 @@ export function MeterLab() {
         </div>
       </div>
 
-      <div className="feedback-row" aria-live="polite">
-        <div className="feedback feedback-hint">
-          {multiGroup
-            ? '6/8 拍每小节有 6 个八分音符。数“1 2 3 | 4 5 6”，第 1 下最强，第 4 下次强——感觉像两大拍。'
-            : `${def.id} 拍每小节 ${def.pulsesPerBar} 拍，第一拍最强（强），其余是“${def.accentText
-                .split(' · ')
-                .slice(1)
-                .join('、')}”。点“听两小节”，跟着上面的数字数拍子。`}
-        </div>
-      </div>
-
-      <div className="interactive-footer">
-        <p className="interactive-footnote">
-          拍号上面的数字表示每小节有几拍，下面的数字表示以几分音符为一拍：4 表示四分音符，8 表示八分音符。2/4、3/4、4/4 以四分音符为一拍，6/8 通常分成两大拍，每大拍 3 个八分音符。
-        </p>
-      </div>
     </div>
   )
 }

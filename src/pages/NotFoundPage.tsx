@@ -9,7 +9,6 @@ export function NotFoundPage() {
         <BrandMark size={54} />
         <span className="eyebrow">404 · 走错琴房了</span>
         <h1>这里没有可学习的内容</h1>
-        <p>链接可能写错了，或者这一课已经搬到了别处。回到学习路径，从最近的课程继续吧。</p>
         <div className="notfound-actions">
           <Link to="/" className="btn btn-primary">
             <Icon name="arrowLeft" size={16} />

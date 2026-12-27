@@ -159,11 +159,6 @@ export function CircleExplorer({
           ariaLabel="五度圈：点击或使用方向键选择调"
           testId="circle-wheel"
         />
-        <div className="circle-wheel-captions" aria-hidden="true">
-          <span><i className="ring-dot ring-dot-outer" />外圈：大调</span>
-          <span><i className="ring-dot ring-dot-inner" />内圈：关系小调</span>
-          <span>顺时针 = 上行纯五度</span>
-        </div>
       </div>
 
       <div className="circle-detail">
@@ -276,7 +271,7 @@ export function CircleExplorer({
 
         <section className="circle-section" aria-label="调内和弦">
           <div className="circle-section-head">
-            <h4>调内三和弦 <span>{view === 'major' ? '每个音级上叠出的三和弦' : '自然小调的七个三和弦'}</span></h4>
+            <h4>调内三和弦</h4>
           </div>
           <div className="circle-chord-grid" data-testid="circle-chord-list">
             {chords.map((chord, i) => (

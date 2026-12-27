@@ -142,7 +142,6 @@ export function RhythmPatternLab() {
             data-testid={`pattern-${item.id}`}
           >
             <strong>{item.name}</strong>
-            <span>{item.description}</span>
           </button>
         ))}
       </div>
@@ -226,7 +225,7 @@ export function RhythmPatternLab() {
 
       <div className="feedback-row" aria-live="polite">
         <div className="feedback feedback-hint" data-testid="pattern-tip">
-          <strong>{pattern.name}</strong>：{pattern.tip}
+          <strong>{pattern.name}</strong>
         </div>
       </div>
 
@@ -239,7 +238,7 @@ export function RhythmPatternLab() {
           aria-label={`跟着节奏拍一下，已拍 ${taps} 下`}
         >
           <strong>跟着拍一下</strong>
-          <span>听到拍点就点这里 · 已拍 {taps} 下</span>
+          <span>已拍 {taps} 下</span>
         </PressButton>
         <button
           type="button"
@@ -252,11 +251,6 @@ export function RhythmPatternLab() {
         </button>
       </div>
 
-      <div className="interactive-footer">
-        <p className="interactive-footnote">
-          练习时先听一小节预备拍，把“1 2 3 4”数稳，再把节奏型叠上去。切分音和附点节奏最容易抢拍或拖拍，先把速度调慢再逐渐加速。
-        </p>
-      </div>
     </div>
   )
 }

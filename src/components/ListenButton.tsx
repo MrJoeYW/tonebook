@@ -109,7 +109,7 @@ export function ListenButton({
   const caption =
     activeGroup !== null && example.groups[activeGroup]
       ? `正在播放：${example.groups[activeGroup].label}`
-      : example.description
+      : null
 
   return (
     <div className={`listen ${className ?? ''}`}>
@@ -124,7 +124,7 @@ export function ListenButton({
         </span>
         <span>{playing ? '停止播放' : label}</span>
       </button>
-      {showDescription && (
+      {showDescription && caption && (
         <p className={`listen-caption ${activeGroup !== null ? 'is-active' : ''}`} aria-live="polite">
           {caption}
         </p>

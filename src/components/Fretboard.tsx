@@ -339,7 +339,6 @@ export function Fretboard({
           })}
         </svg>
       </div>
-      <p className="fretboard-scroll-hint">左右滑动指板可查看全部品位</p>
     </div>
   )
 }

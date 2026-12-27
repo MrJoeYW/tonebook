@@ -9,7 +9,7 @@ import { LessonInteractive } from '../components/LessonInteractive'
 import { ListenButton } from '../components/ListenButton'
 import { Quiz } from '../components/Quiz'
 import { getLessonStatus, isLessonUnlocked } from '../progress/logic'
-import { getLessonProgress, passThreshold, recordLessonVisit, setTaskDone } from '../progress/store'
+import { getLessonProgress, recordLessonVisit, setTaskDone } from '../progress/store'
 import { useProgress } from '../progress/useProgress'
 import { useDocumentTitle } from '../lib/hooks'
 import { NotFoundPage } from './NotFoundPage'
@@ -28,7 +28,7 @@ function Callout({ title, children }: { title?: ReactNode; children?: ReactNode 
 
 const MDX_COMPONENTS = { Callout } as unknown as Record<string, ComponentType<Record<string, unknown>>>
 
-function SectionHeader({ num, title, kicker, id }: { num: string; title: string; kicker: string; id: string }) {
+function SectionHeader({ num, title, id }: { num: string; title: string; id: string }) {
   return (
     <div className="section-header">
       <span className="section-num" aria-hidden="true">
@@ -36,7 +36,6 @@ function SectionHeader({ num, title, kicker, id }: { num: string; title: string;
       </span>
       <div>
         <h2 id={id}>{title}</h2>
-        <p>{kicker}</p>
       </div>
     </div>
   )
@@ -107,7 +106,6 @@ export function LessonPage() {
   const next = getNextLesson(lesson.id)
   const Content = lesson.Content
   const nextUnlocked = next ? isLessonUnlocked(progress, next.unlock) : false
-  const threshold = passThreshold(lesson.quiz.length)
 
   return (
     <div className="page lesson-page">
@@ -162,14 +160,14 @@ export function LessonPage() {
             </header>
 
             <section className="lesson-section" id="explain" aria-labelledby="sec-explain">
-              <SectionHeader num="01" title="先理解" kicker="一段简短的原创讲解，配上图表和公式" id="sec-explain" />
+              <SectionHeader num="01" title="先理解" id="sec-explain" />
               <div className="prose">
                 <Content components={MDX_COMPONENTS} />
               </div>
             </section>
 
             <section className="lesson-section" id="demo" aria-labelledby="sec-demo">
-              <SectionHeader num="02" title="看动画，听一听" kicker="先看音怎样移动，再用耳朵确认" id="sec-demo" />
+              <SectionHeader num="02" title="看动画，听一听" id="sec-demo" />
               <div className="demo-card">
                 <div className="demo-block">
                   <span className="block-label">动画演示</span>
@@ -187,12 +185,11 @@ export function LessonPage() {
             </section>
 
             <section className="lesson-section" id="practice" aria-labelledby="sec-practice">
-              <SectionHeader num="03" title="动手试试" kicker="点击、聆听，观察同一组音在钢琴与指板上的样子" id="sec-practice" />
+              <SectionHeader num="03" title="动手试试" id="sec-practice" />
               <div className="interactive-card">
                 <div className="interactive-card-head">
                   <div>
                     <span className="eyebrow">{lesson.interactive.title}</span>
-                    <p>{lesson.interactive.description}</p>
                   </div>
                 </div>
                 <LessonInteractive key={lesson.id} lesson={lesson} />
@@ -200,12 +197,7 @@ export function LessonPage() {
             </section>
 
             <section className="lesson-section" id="quiz" aria-labelledby="sec-quiz">
-              <SectionHeader
-                num="04"
-                title="小练习"
-                kicker={`共 ${lesson.quiz.length} 题 · 答完立即看到解析 · 答对至少 ${threshold} 题即可通过并解锁下一课`}
-                id="sec-quiz"
-              />
+              <SectionHeader num="04" title="小练习" id="sec-quiz" />
               <div className="quiz-card-wrap">
                 <Quiz
                   key={lesson.id}
@@ -216,7 +208,7 @@ export function LessonPage() {
             </section>
 
             <section className="lesson-section" id="task" aria-labelledby="sec-task">
-              <SectionHeader num="05" title="课后任务" kicker="把这一课弹进手指里" id="sec-task" />
+              <SectionHeader num="05" title="课后任务" id="sec-task" />
               <div className={`task-card ${lp.taskDone ? 'is-done' : ''}`}>
                 <div className="task-copy">
                   <span className="task-label">动手任务</span>
@@ -317,7 +309,6 @@ export function LessonPage() {
                   最好成绩：{lp.bestScore}%{lp.attempts > 0 ? ` · 已练习 ${lp.attempts} 次` : ''}
                 </p>
               )}
-              <p className="aside-note">进度与错题会自动保存在这台设备的浏览器里。</p>
             </div>
             {lesson.prerequisites.length > 0 && (
               <div className="aside-card">

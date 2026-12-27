@@ -206,7 +206,6 @@ export function RhythmBarBuilder() {
             aria-valuetext={`每分钟 ${bpm} 拍`}
             data-testid="rhythm-bpm"
           />
-          <span className="rhythm-tempo-hint">每拍约 {(60000 / bpm / 1000).toFixed(2)} 秒</span>
         </div>
         <div className="rhythm-play-row">
           <button
@@ -265,7 +264,7 @@ export function RhythmBarBuilder() {
         </div>
         <div className="rhythm-bar-blocks" data-testid="rhythm-bar-blocks" aria-label="当前小节里的音符">
           {laidOut.length === 0 ? (
-            <p className="rhythm-bar-empty">这一小节还是空的。点击下面的时值积木，把它们放进来，正好凑满 4 拍。</p>
+            <p className="rhythm-bar-empty">这一小节还是空的</p>
           ) : (
             laidOut.map((item) => {
               const tone = noteTone(item.id)
@@ -294,12 +293,13 @@ export function RhythmBarBuilder() {
         </div>
       </div>
 
-      <div className="feedback-row" aria-live="polite">
-        <div className={`feedback ${notice ? 'feedback-err' : 'feedback-hint'}`} data-testid="rhythm-notice">
-          {notice ??
-            '在 4/4 拍里，四分音符算 1 拍，一小节正好 4 拍。试试用不同长短的积木把它填满，再点“播放这一小节”听一听。'}
+      {notice && (
+        <div className="feedback-row" aria-live="polite">
+          <div className="feedback feedback-err" data-testid="rhythm-notice">
+            {notice}
+          </div>
         </div>
-      </div>
+      )}
 
       <div className="rhythm-palette" role="group" aria-label="选择要加入小节的音符时值">
         {PALETTE.map((id) => {
@@ -341,11 +341,6 @@ export function RhythmBarBuilder() {
         </div>
       </div>
 
-      <div className="interactive-footer">
-        <p className="interactive-footnote">
-          4/4 拍以四分音符为一拍，每小节 4 拍。BPM 表示每分钟有多少拍：数值越大，一拍越短，音乐越快。休止符也要占时间，只是不发声。
-        </p>
-      </div>
     </div>
   )
 }

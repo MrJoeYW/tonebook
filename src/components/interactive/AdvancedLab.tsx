@@ -5,7 +5,6 @@ import { usePersistentState } from '../../lib/hooks'
 import { CHORD_QUALITY_MAP, INVERSION_LABELS, buildChord, buildChordInversion } from '../../music/chords'
 import type { BassInfo, ChordQualityId } from '../../music/model'
 import { pcOf, prettyNote } from '../../music/pitch'
-import { ROLE_META } from '../../music/roles'
 import { MODE_DEFS, buildMode, scalePlayback } from '../../music/scales'
 import { HarmonyBoard } from '../HarmonyBoard'
 import { ListenButton } from '../ListenButton'
@@ -109,7 +108,6 @@ export function AdvancedLab({ lessonId }: { lessonId?: string }) {
           <span className="lab-tab-num">A</span>
           <span>
             <strong>七和弦与转位</strong>
-            <small>根音不变，低音在换</small>
           </span>
         </button>
         <button
@@ -125,7 +123,6 @@ export function AdvancedLab({ lessonId }: { lessonId?: string }) {
           <span className="lab-tab-num">B</span>
           <span>
             <strong>基础调式</strong>
-            <small>同一组音，换一个家</small>
           </span>
         </button>
       </div>
@@ -181,14 +178,12 @@ export function AdvancedLab({ lessonId }: { lessonId?: string }) {
                 <span className="seventh-symbol" data-testid="lab-chord-symbol">{chordSelection.slashSymbol ?? chordSelection.symbol}</span>
                 <span className="seventh-name">{chordSelection.label}</span>
               </h3>
-              <p className="seventh-summary">{chordDef.summary}</p>
             </div>
             <ListenButton example={chordExample} label="听这个和弦" size="sm" showDescription={false} />
           </div>
 
           <div className="inversion-picker" role="group" aria-label="选择低音位置（转位）">
             {Array.from({ length: maxInversion + 1 }, (_, inv) => {
-              const role = chordDef.roles[inv]
               const active = inv === inversion
               return (
                 <button
@@ -200,9 +195,6 @@ export function AdvancedLab({ lessonId }: { lessonId?: string }) {
                   data-testid={`lab-inversion-${inv}`}
                 >
                   <span className="inversion-option-name">{INVERSION_LABELS[inv]}</span>
-                  <span className="inversion-option-hint">
-                    {inv === 0 ? '根音在最低音' : `${ROLE_META[role].label}音在最低音`}
-                  </span>
                 </button>
               )
             })}
@@ -225,11 +217,6 @@ export function AdvancedLab({ lessonId }: { lessonId?: string }) {
                   {INVERSION_LABELS[inversion]} · {bassHint(bass)}
                 </span>
               </div>
-              <p className="root-bass-note">
-                {inversion === 0
-                  ? `原位时根音与低音相同，都是 ${bass.pretty}。`
-                  : `最低音换成了${bass.roleLabel === '根音' ? '根音' : `${bass.roleLabel}音`} ${bass.pretty}，但根音仍是 ${baseChord.rootPretty}，所以它依然叫 ${baseChord.symbol}。`}
-              </p>
             </div>
           )}
 
@@ -273,9 +260,6 @@ export function AdvancedLab({ lessonId }: { lessonId?: string }) {
           />
 
           <div className="interactive-footer">
-            <p className="interactive-footnote">
-              指板上的圆点始终是同一个和弦的音级（R / 3 / 5 / 7）；转位改变的是“谁在最低音”，不改变和弦身份。
-            </p>
             <div className="interactive-actions">
               <OpenInToolButton
                 tool="chords"
@@ -322,7 +306,6 @@ export function AdvancedLab({ lessonId }: { lessonId?: string }) {
                   <h3 className="mode-title" data-testid="lab-mode-title">
                     {modeSelection.label} <span>{modeMeta.english}</span>
                   </h3>
-                  <p className="mode-summary">{modeMeta.summary}</p>
                 </div>
                 <ListenButton example={modeExample} label="听这个调式" size="sm" showDescription={false} />
               </div>
@@ -331,22 +314,15 @@ export function AdvancedLab({ lessonId }: { lessonId?: string }) {
                 <div className="mode-meta-card">
                   <span className="control-label">与 C 大调的关系</span>
                   <strong>使用同一组音：{modeSelection.notes.map((n) => n.pretty).join(' ')}</strong>
-                  <span>把 C 大调音阶的第 {modeMeta.parentDegree} 级 {modeSelection.rootPretty} 当作新的“家”。</span>
                 </div>
                 <div className={`mode-meta-card ${featureNote ? 'mode-meta-feature' : ''}`}>
                   <span className="control-label">特征音</span>
                   {featureNote ? (
-                    <>
-                      <strong>
-                        {featureNote.pretty}（第 {modeMeta.featureIndex! + 1} 级 · {featureNote.intervalLabel}）
-                      </strong>
-                      <span>它是这个调式与普通大调 / 小调听感不同的关键。</span>
-                    </>
+                    <strong>
+                      {featureNote.pretty}（第 {modeMeta.featureIndex! + 1} 级 · {featureNote.intervalLabel}）
+                    </strong>
                   ) : (
-                    <>
-                      <strong>{modeMeta.index === 0 ? '与大调完全相同' : '与自然小调完全相同'}</strong>
-                      <span>没有额外的变化音，最适合当作理解其它调式的参照。</span>
-                    </>
+                    <strong>{modeMeta.index === 0 ? '与大调完全相同' : '与自然小调完全相同'}</strong>
                   )}
                 </div>
               </div>
@@ -391,9 +367,6 @@ export function AdvancedLab({ lessonId }: { lessonId?: string }) {
               />
 
               <div className="interactive-footer">
-                <p className="interactive-footnote">
-                  调式与 C 大调使用相同的七个音；变化来自“起点”不同，于是半音出现的位置不同，色彩也就不同。
-                </p>
                 <div className="interactive-actions">
                   <OpenInToolButton
                     tool="fretboard"

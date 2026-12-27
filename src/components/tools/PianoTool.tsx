@@ -9,7 +9,6 @@ import { Piano, PIANO_RANGE_TOOL, pianoKeyInfo } from '../Piano'
 import type { PianoKeyInfo } from '../Piano'
 import { PressButton } from '../PressButton'
 import { RoleLegend } from '../RoleLegend'
-import { Icon } from '../Icon'
 
 interface PianoSettings {
   labels: PianoLabels
@@ -127,7 +126,6 @@ export function PianoTool() {
   }
 
   const baseMidi = 12 * (baseOctave + 1)
-  const baseLabel = prettyMidiName(baseMidi)
 
   return (
     <div className="tool-panel piano-tool">
@@ -193,9 +191,6 @@ export function PianoTool() {
           ariaLabel="虚拟钢琴，C3 到 C6"
           testId="piano-tool"
         />
-        <p className="tool-micro-hint">
-          点击琴键，或用电脑键盘弹奏。Tab 聚焦键盘后可用 ← → 移动、Enter 或空格点击。
-        </p>
       </div>
 
       <div className="piano-side-grid">
@@ -211,7 +206,7 @@ export function PianoTool() {
               </div>
             </div>
           ) : (
-            <p className="last-note-empty">还没有弹奏。点一下琴键，或按键盘上的 A 键试试。</p>
+            <p className="last-note-empty">还没有弹奏</p>
           )}
         </div>
 
@@ -219,9 +214,6 @@ export function PianoTool() {
           <div className="kb-map-head">
             <div>
               <span className="last-note-kicker">电脑键盘</span>
-              <p>
-                A 当前对应 <strong>{baseLabel}</strong>，K 到高八度的 C。Z / X 降低或升高电脑键盘的八度。
-              </p>
             </div>
             <div className="kb-octave-controls">
               <button type="button" className="btn btn-ghost btn-sm" onClick={() => shiftOctave(-1)} disabled={baseOctave <= 3}>
@@ -256,9 +248,6 @@ export function PianoTool() {
               )
             })}
           </div>
-          <p className="kb-map-foot">
-            <Icon name="sparkle" size={13} /> 按住键会持续发声，松开即止；使用键盘操作时不会干扰输入框。
-          </p>
         </div>
       </div>
     </div>

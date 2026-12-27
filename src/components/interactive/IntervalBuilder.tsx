@@ -123,21 +123,6 @@ export function IntervalBuilder({ lessonId, showToolLink = true }: { lessonId?: 
     <div className="interactive interactive-interval">
       <div className="interval-layout">
         <div className="interval-controls">
-          <div className="interval-pick-hint">
-            {rootMidi === null ? (
-              <p>
-                <span className="pick-step">第 1 步</span> 点一个音，作为下方音（起点）。
-              </p>
-            ) : !complete ? (
-              <p>
-                <span className="pick-step">第 2 步</span> 已选择下方音 <strong>{withOctave(rootMidi)}</strong>，再点一个不同的音。
-              </p>
-            ) : (
-              <p>
-                <span className="pick-step">完成</span> 再点任意一个音，会把它当作新的下方音重新开始。
-              </p>
-            )}
-          </div>
           {notice && (
             <div className="feedback feedback-hint" role="status">
               {notice}
@@ -177,7 +162,6 @@ export function IntervalBuilder({ lessonId, showToolLink = true }: { lessonId?: 
         ) : (
           <div className="interval-empty">
             <span className="interval-empty-mark">?</span>
-            <p>选好两个音后，这里会显示音程的名称、度数和半音数量。</p>
           </div>
         )}
       </div>

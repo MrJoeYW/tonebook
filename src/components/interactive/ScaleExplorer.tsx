@@ -164,9 +164,6 @@ export function ScaleExplorer({ lessonId }: { lessonId?: string }) {
       />
 
       <div className="interactive-footer">
-        <p className="interactive-footnote">
-          彩色音（1、3、5、7 级）是主七和弦的组成音，灰色音（2、4、6 级）是非和弦音。点击上方任意一级可以单独听它。
-        </p>
         <div className="interactive-actions">
           <OpenInToolButton
             tool="fretboard"

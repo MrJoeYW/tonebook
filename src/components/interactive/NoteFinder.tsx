@@ -142,9 +142,6 @@ export function NoteFinder({ lessonId }: { lessonId?: string }) {
             <strong>还差一点。</strong> 你点的是 {feedback.clickedLabel}，不是 {target.name}（{target.solfege}）。{target.hint}
           </div>
         )}
-        {feedback.kind === null && (
-          <div className="feedback feedback-hint">点击键盘上的任意一个键。点对后键盘会高亮所有属于这个音名的键。</div>
-        )}
       </div>
 
       <Piano
@@ -175,7 +172,6 @@ export function NoteFinder({ lessonId }: { lessonId?: string }) {
           <OpenInToolButton tool="piano" fromLessonId={lessonId} label="在虚拟钢琴中打开" />
         </div>
       </div>
-      <p className="interactive-tip">小提示：钢琴也支持键盘操作，Tab 聚焦后可用 ← → 移动、Enter 或空格点击。</p>
     </div>
   )
 }

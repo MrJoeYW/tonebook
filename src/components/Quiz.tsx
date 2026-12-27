@@ -295,7 +295,6 @@ export function Quiz({ lesson, nextLesson }: QuizProps) {
 
         {listenQuestion && (
           <div className="quiz-listen">
-            <p className="quiz-listen-hint">先点播放听一听，可以反复播放；听完再选出答案。</p>
             <RhythmListenButton
               audio={listenQuestion.audio}
               label={listenQuestion.playLabel ?? '播放声音'}
@@ -334,7 +333,6 @@ export function Quiz({ lesson, nextLesson }: QuizProps) {
 
         {pianoQuestion && (
           <div className="quiz-piano">
-            {!answered && <p className="quiz-piano-hint">点击对应音名的任意一个琴键。答错也没有关系，解析会告诉你为什么。</p>}
             <Piano
               key={pianoQuestion.id}
               range={PIANO_RANGE_QUIZ}
@@ -374,15 +372,11 @@ export function Quiz({ lesson, nextLesson }: QuizProps) {
         </div>
 
         <div className="quiz-actions">
-          {answered ? (
+          {answered && (
             <button type="button" className="btn btn-primary quiz-next" onClick={goNext} data-testid="quiz-next">
               {isLast ? '查看结果' : '下一题'}
               <Icon name="arrowRight" size={16} />
             </button>
-          ) : (
-            <span className="quiz-waiting">
-              {optionQuestion ? '选择一个答案后立即看到解析。' : '点击琴键后立即看到解析。'}
-            </span>
           )}
         </div>
       </div>

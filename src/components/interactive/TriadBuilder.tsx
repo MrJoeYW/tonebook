@@ -171,9 +171,6 @@ export function TriadBuilder({ lessonId }: { lessonId?: string }) {
       />
 
       <div className="interactive-footer">
-        <p className="interactive-footnote">
-          钢琴上是音名，指板上是同一个和弦的音级：<strong>R</strong> 根音、<strong>3</strong> 三度音、<strong>5</strong> 五度音。点击“构成”里的卡片也能单独听每个音。
-        </p>
         <div className="interactive-actions">
           <OpenInToolButton
             tool="chords"

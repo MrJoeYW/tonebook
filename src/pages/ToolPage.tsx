@@ -73,7 +73,6 @@ export function ToolPage() {
               工具箱
             </Link>
           )}
-          {fromLesson && <span className="handoff-note">返回课程时会回到你离开时的位置</span>}
         </div>
 
         <header className="tool-header">

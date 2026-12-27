@@ -67,7 +67,14 @@ const PATHS: Record<IconName, JSX.Element> = {
       <path d="M12 6.7v12.4" fill="none" stroke="currentColor" strokeWidth="1.8" />
     </>
   ),
-  tool: <path d="M14.5 4.5a4.5 4.5 0 0 0-4.2 6.1L4.8 16a2 2 0 1 0 2.8 2.8l5.4-5.5a4.5 4.5 0 0 0 6.1-4.2l-2.7 2.7-2.4-.7-.7-2.4 2.7-2.7a4.6 4.6 0 0 0-1.5-.5Z" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />,
+  tool: (
+    <>
+      <path d="M8.6 7.6V6.4A1.9 1.9 0 0 1 10.5 4.5h3A1.9 1.9 0 0 1 15.4 6.4v1.2" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" />
+      <rect x="3.5" y="7.6" width="17" height="12" rx="3.1" fill="none" stroke="currentColor" strokeWidth="1.9" />
+      <path d="M3.5 12.1h17" fill="none" stroke="currentColor" strokeWidth="1.9" />
+      <rect x="10.2" y="10.9" width="3.6" height="2.4" rx="1" fill="currentColor" stroke="none" />
+    </>
+  ),
   piano: (
     <>
       <rect x="3.5" y="5.5" width="17" height="13" rx="2" fill="none" stroke="currentColor" strokeWidth="1.8" />

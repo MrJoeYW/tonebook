@@ -65,7 +65,6 @@ export function HarmonyBoard({
         <div className="board-panel">
           <div className="board-caption">
             <span>钢琴</span>
-            <span className="board-caption-hint">角色颜色与指板一致</span>
           </div>
           <Piano
             range={pianoRange}
@@ -84,7 +83,6 @@ export function HarmonyBoard({
         <div className="board-panel">
           <div className="board-caption">
             <span>吉他指板</span>
-            <span className="board-caption-hint">标准调弦 · 0–12 品 · 同一组音的全部位置</span>
           </div>
           <Fretboard
             marks={selection.notes}

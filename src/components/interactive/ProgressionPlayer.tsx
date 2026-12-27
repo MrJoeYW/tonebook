@@ -171,7 +171,6 @@ export function ProgressionPlayer({ lessonId }: { lessonId?: string }) {
           <span className="eyebrow" data-testid="prog-title">
             {prettyNote(key)} 大调 · {progression.name} {progression.formula}
           </span>
-          <p className="progression-desc">{progression.description}</p>
         </div>
         <button
           type="button"
@@ -210,7 +209,6 @@ export function ProgressionPlayer({ lessonId }: { lessonId?: string }) {
         <span className="current-tag">{current?.roman} 级</span>
         <strong>{current?.label}</strong>
         <span className="prog-current-notes">（{currentNotes}）</span>
-        <span className="prog-current-hint">点击卡片或在下方查看它在钢琴与指板上的位置</span>
       </p>
 
       {current && (
@@ -225,9 +223,6 @@ export function ProgressionPlayer({ lessonId }: { lessonId?: string }) {
       )}
 
       <div className="interactive-footer">
-        <p className="interactive-footnote">
-          钢琴与指板显示的是当前选中的 <strong>{current?.roman} 级</strong> 和弦。播放进行时，上方卡片会按顺序自动高亮。
-        </p>
         <div className="interactive-actions">
           {current && (
             <OpenInToolButton

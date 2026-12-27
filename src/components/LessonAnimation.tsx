@@ -4,7 +4,6 @@ import type { AnimationType } from '../content/types'
 import { usePrefersReducedMotion, useStepCycle } from '../lib/hooks'
 import {
   CIRCLE_MAJORS,
-  CIRCLE_SLOTS,
   buildChord,
   buildChordInversion,
   buildDiatonicChords,
@@ -452,11 +451,6 @@ function CircleAnimation() {
               ))
             )}
           </div>
-          <p className="anim-circle-hint">
-            {item.dir === 'ccw'
-              ? `内圈关系小调：${CIRCLE_SLOTS[item.slotIndex].minorLabel}`
-              : `相邻调只差一个调号；外圈 ${CIRCLE_SLOTS[item.slotIndex].majorLabel} 的内圈是 ${CIRCLE_SLOTS[item.slotIndex].minorLabel}。`}
-          </p>
         </div>
       </div>
     </AnimShell>

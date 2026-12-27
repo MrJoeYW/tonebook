@@ -13,7 +13,6 @@ import {
 } from '../../music/chords'
 import { ROOT_CHOICES } from '../../music/circle'
 import { prettyNote } from '../../music/pitch'
-import { ROLE_META } from '../../music/roles'
 import type { ChordQualityDef } from '../../music/model'
 import { HarmonyBoard } from '../HarmonyBoard'
 import { ListenButton } from '../ListenButton'
@@ -161,7 +160,6 @@ export function ChordExplorerTool() {
           <div className="inversion-picker inversion-picker-compact" role="group" aria-label="选择低音位置">
             {Array.from({ length: maxInversion + 1 }, (_, inv) => {
               const active = inv === inversion
-              const role = def.roles[inv]
               return (
                 <button
                   key={inv}
@@ -172,9 +170,6 @@ export function ChordExplorerTool() {
                   data-testid={`chords-inversion-${inv}`}
                 >
                   <span className="inversion-option-name">{INVERSION_LABELS[inv]}</span>
-                  <span className="inversion-option-hint">
-                    {inv === 0 ? '根音在最低音' : `${ROLE_META[role].label}音在最低音`}
-                  </span>
                 </button>
               )
             })}
@@ -189,7 +184,6 @@ export function ChordExplorerTool() {
             <span className="seventh-symbol" data-testid="chords-symbol">{selection.slashSymbol ?? selection.symbol}</span>
             <span className="seventh-name" data-testid="chords-label">{selection.label}</span>
           </h3>
-          <p className="seventh-summary">{def.summary}</p>
         </div>
         <ListenButton example={example} label="听这个和弦" size="sm" showDescription={false} />
       </div>

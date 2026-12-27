@@ -47,7 +47,6 @@ export function EarTrainingTool() {
           <span className="lab-tab-num">A</span>
           <span>
             <strong>音程对照</strong>
-            <small>点两个音，看见也听见距离</small>
           </span>
         </button>
         <button
@@ -63,20 +62,12 @@ export function EarTrainingTool() {
           <span className="lab-tab-num">B</span>
           <span>
             <strong>听音练习</strong>
-            <small>只听声音，辨认六种常用音程</small>
           </span>
         </button>
       </div>
 
       {tab === 'reference' ? (
         <div role="tabpanel" id="ear-panel-reference" aria-labelledby="ear-tab-reference">
-          <div className="ear-intro">
-            <h3>先认识音程，再听辨音程</h3>
-            <p>
-              在钢琴上点两个音，键盘会用颜色标出它们属于哪个音程家族：绿色是二度、玫红是三度、紫色是四度、蓝色是五度、橙色是八度。
-              熟悉每种颜色的“宽度”之后，再到听音练习里不看键盘，只靠耳朵判断。
-            </p>
-          </div>
           <IntervalBuilder showToolLink={false} />
         </div>
       ) : (

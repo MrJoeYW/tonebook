@@ -157,13 +157,6 @@ export function FretboardTool() {
       ? `不属于 ${selection.label}，是当前选择之外的音`
       : ''
 
-  const kindHint =
-    settings.kind === 'scale'
-      ? `指板上的圆点标出 ${selection.label} 的全部位置${settings.labelMode === 'name' ? '（圆点内为音名）' : '（圆点内为音级 1–7）'}。`
-      : settings.kind === 'chord'
-        ? `圆点标出 ${selection.label} 的全部和弦音；切换“音级”可以只看 R / 3 / 5 等角色。`
-        : '选择任意一个音，指板上会标出它在 0–12 品之间的所有位置。'
-
   const scaleGroups = Array.from(new Set(FRET_SCALE_OPTIONS.map((o) => o.group)))
 
   return (
@@ -318,7 +311,6 @@ export function FretboardTool() {
         <div>
           <span className="eyebrow">当前显示</span>
           <h3 data-testid="fret-selection-title">{selection.label}</h3>
-          <p>{kindHint}</p>
         </div>
         <RoleLegend notes={selection.notes} />
       </div>
@@ -344,11 +336,7 @@ export function FretboardTool() {
               </span>
             </>
           ) : (
-            <>
-              <span className="fret-info-kicker">点击任意弦、品</span>
-              <strong>听一听它在指板上的声音</strong>
-              <span>这里会显示弦号、品位与音名。也可以用 Tab 聚焦后用方向键移动、Enter 试听。</span>
-            </>
+            <span className="fret-info-kicker">点击任意弦、品</span>
           )}
         </div>
         <div className="fret-tuning-card">
@@ -364,7 +352,6 @@ export function FretboardTool() {
               )
             })}
           </div>
-          <p>第 12 品是空弦的高八度；同一根弦每升一品升高一个半音。</p>
         </div>
       </div>
     </div>

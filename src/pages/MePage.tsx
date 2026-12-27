@@ -62,12 +62,10 @@ function ProgressBackup() {
     <details className="backup-details" data-testid="progress-backup">
       <summary>
         <span>备份与恢复学习进度</span>
-        <small>导出 / 导入 JSON；换设备或清除数据前先备份</small>
       </summary>
       <div className="backup-body">
         <div className="backup-col">
           <h4>导出当前进度</h4>
-          <p>把学习进度、错题本、听音统计和工具设置打包成一段 JSON。手机端建议用“复制”保存到备忘录或聊天窗口。</p>
           <div className="backup-actions">
             <button type="button" className="btn btn-outline btn-sm" onClick={handleExport} data-testid="progress-export">
               生成备份
@@ -83,7 +81,7 @@ function ProgressBackup() {
             className="backup-text"
             readOnly
             value={exportText}
-            placeholder="点击“生成备份”后，这里会显示进度 JSON，再点“复制”或“下载 .json”。"
+            placeholder="点击“生成备份”后显示 JSON"
             aria-label="导出的进度 JSON"
             rows={4}
             onFocus={(event) => {
@@ -95,12 +93,11 @@ function ProgressBackup() {
         </div>
         <div className="backup-col">
           <h4>导入备份</h4>
-          <p>把之前复制的 JSON 粘贴到下面。导入会整体替换这台设备上的当前进度，请确认内容正确。</p>
           <textarea
             className="backup-text"
             value={importText}
             onChange={(event) => setImportText(event.target.value)}
-            placeholder="在这里粘贴进度 JSON"
+            placeholder="粘贴进度 JSON"
             aria-label="要导入的进度 JSON"
             rows={4}
             data-testid="progress-import-text"
@@ -156,7 +153,6 @@ export function MePage() {
         <div className="container">
           <span className="eyebrow">我的 · PROFILE</span>
           <h1>学习记录</h1>
-          <p>学习进度、错题本、听音统计与备份都保存在这台设备上，不需要注册账户。</p>
         </div>
       </section>
 
@@ -170,7 +166,7 @@ export function MePage() {
             <span className="me-progress-track" aria-hidden="true">
               <i style={{ width: `${percent}%` }} />
             </span>
-            <p>{allCompleted ? '全部课程已完成，可以随时复习任意一课。' : `下一课：第 ${nextLesson.number} 课 · ${nextLesson.title}`}</p>
+            {!allCompleted && <p>{`下一课：第 ${nextLesson.number} 课 · ${nextLesson.title}`}</p>}
             <Link className="btn btn-primary btn-sm" to={`/lesson/${nextLesson.id}`}>
               {allCompleted ? `复习第 ${nextLesson.number} 课` : `继续第 ${nextLesson.number} 课`}
               <Icon name="arrowRight" size={14} />
@@ -181,7 +177,6 @@ export function MePage() {
             <strong>
               {progress.mistakes.length} <small>题</small>
             </strong>
-            <p>做错的小练习与听音题会自动收进这里，并附上解析。</p>
           </div>
           <div className="me-stat-card">
             <span className="control-label">听音练习</span>
@@ -202,7 +197,6 @@ export function MePage() {
             <div>
               <span className="eyebrow">学习记录</span>
               <h2 id="records-heading">错题本与听音统计</h2>
-              <p>练习中答错的题目会连同具体原因一起保存在浏览器本地，刷新页面也不会丢失。</p>
             </div>
           </div>
           <div className="records-grid">
@@ -218,7 +212,7 @@ export function MePage() {
                 )}
               </div>
               {progress.mistakes.length === 0 ? (
-                <p className="record-empty">还没有错题。做错的小练习与听音题会自动收进这里，并附上解析。</p>
+                <p className="record-empty">还没有错题</p>
               ) : (
                 <ul className="mistake-list" data-testid="mistake-list">
                   {progress.mistakes.slice(0, 4).map((m) => (
@@ -260,7 +254,6 @@ export function MePage() {
                   <strong>{ear.bestStreak}</strong>
                 </div>
               </div>
-              <p className="record-empty">听音练习可以反复尝试：先播放两个音，再从六个常用音程里选择答案，答错也会给出两个实际音名作为解析。</p>
               <Link to="/tools/ear-training?tab=practice" className="btn btn-outline btn-sm">
                 打开听音练习
               </Link>

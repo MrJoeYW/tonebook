@@ -219,11 +219,6 @@ export function SemitoneLab({ lessonId }: { lessonId?: string }) {
             {startWithOctave} 已经到了这个键盘的顶端，再往上就超出范围了。换一个低一点的起始音试试。
           </div>
         )}
-        {!overflow && step === 0 && (
-          <div className="feedback feedback-hint">
-            当前起始音是 <strong>{startWithOctave}</strong>。点击上方键盘可以换一个音，再按“＋1 半音”或“＋2 全音”。
-          </div>
-        )}
         {!overflow && step === 1 && targetWithOctave && (
           <div className="feedback feedback-ok">
             <strong>{startWithOctave} → {targetWithOctave}</strong>：升高 1 个半音。在钢琴上它们是紧挨着的两个键；在吉他同一根弦上，它们是相邻的两品。
@@ -239,7 +234,6 @@ export function SemitoneLab({ lessonId }: { lessonId?: string }) {
       <div className="board-panel">
         <div className="board-caption">
           <span>钢琴</span>
-          <span className="board-caption-hint">点击任意琴键更换起始音</span>
         </div>
         <Piano
           range={PIANO_RANGE_ONE_OCTAVE}

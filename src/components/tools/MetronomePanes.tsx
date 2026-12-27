@@ -19,7 +19,6 @@ import {
   configFromSettings,
   defaultBeatPattern,
   deletePreset,
-  describeMeter,
   meterLabel,
   noteValueName,
   presetSummary,
@@ -78,7 +77,6 @@ export function MeterPane({ settings, onChange }: MeterPaneProps) {
         <div className="metro-meter-copy">
           <span className="control-label">当前拍号</span>
           <strong>{meterLabel(beats, noteValue)}</strong>
-          <p>{describeMeter(beats, noteValue)}</p>
         </div>
       </div>
 

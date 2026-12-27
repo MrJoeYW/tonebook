@@ -9,6 +9,10 @@ export default defineConfig({
     react({ include: /\.(mdx|js|jsx|ts|tsx)$/ }),
   ],
   clearScreen: false,
+  build: {
+    // 默认 CSS 压缩会把 backdrop-filter 只输出成 -webkit- 前缀，Chromium 会忽略磨砂效果
+    cssMinify: false,
+  },
   server: {
     port: 5173,
     strictPort: true,

@@ -146,11 +146,6 @@ export function EarTrainer() {
           </span>
           <span>
             <strong>{answered ? '再听一次' : hasPlayed ? '再播放一遍' : '播放题目'}</strong>
-            <small>
-              {question.mode === 'melodic'
-                ? '两个音会一先一后响起，注意它们之间的距离'
-                : '两个音会同时响起，注意它们融合在一起的颜色'}
-            </small>
           </span>
         </button>
 
@@ -177,12 +172,6 @@ export function EarTrainer() {
           })}
         </div>
 
-        {!hasPlayed && !answered && (
-          <p className="ear-hint" role="status">
-            先点击上面的“播放题目”。来不及？可以随时再播一遍。
-          </p>
-        )}
-
         <div className="ear-feedback-slot" aria-live="polite">
           {answered && (
             <div className={`feedback ${answered.correct ? 'feedback-ok' : 'feedback-err'} ear-feedback`} data-testid="ear-feedback">
@@ -196,16 +185,14 @@ export function EarTrainer() {
           )}
         </div>
 
-        <div className="ear-actions">
-          {answered ? (
+        {answered && (
+          <div className="ear-actions">
             <button type="button" className="btn btn-primary" onClick={nextQuestion} data-testid="ear-next">
               下一题
               <Icon name="arrowRight" size={16} />
             </button>
-          ) : (
-            <span className="ear-actions-hint">六个选项：大二度、小三度、大三度、纯四度、纯五度、纯八度。</span>
-          )}
-        </div>
+          </div>
+        )}
       </div>
     </div>
   )
