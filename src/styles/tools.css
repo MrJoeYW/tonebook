@@ -73,46 +73,8 @@
   color: var(--ink-soft);
 }
 
-.tool-tabs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  width: fit-content;
-  max-width: 100%;
-  margin-top: 22px;
-  padding: 5px;
-  border-radius: 16px;
-  border: 1px solid var(--line);
-  background: rgba(255, 253, 248, 0.78);
-}
-
-.tool-tab {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 8px 14px;
-  border-radius: 11px;
-  border: none;
-  background: transparent;
-  color: var(--ink-soft);
-  font-size: 13.5px;
-  font-weight: 700;
-  transition: all 0.15s ease;
-}
-
-.tool-tab:hover {
-  background: var(--surface-2);
-  color: var(--ink);
-}
-
-.tool-tab.is-active {
-  background: var(--brand);
-  color: #fff9ef;
-  box-shadow: 0 4px 10px rgba(31, 77, 63, 0.2);
-}
-
 .tool-body {
-  margin-top: 20px;
+  margin-top: 24px;
 }
 
 .tool-panel {

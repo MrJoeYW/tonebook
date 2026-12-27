@@ -18,6 +18,7 @@ export type IconName =
   | 'tool'
   | 'piano'
   | 'guitar'
+  | 'fretboard'
   | 'chords'
   | 'circle'
   | 'ear'
@@ -87,6 +88,15 @@ const PATHS: Record<IconName, JSX.Element> = {
       <path d="M14.8 4.2 19.8 9.2M17.3 6.7l-5.8 5.8" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
       <path d="M11.5 12.5c-1.6-1.2-3.6-.8-4.8.4-1.1 1.1-1 2.1-1.7 2.8-.8.8-1.5 1-1.3 2.1.2 1.3 1.6 2.5 3 2.7 1.1.2 1.3-.5 2.1-1.3.7-.7 1.7-.6 2.8-1.7 1.2-1.2 1.6-3.2.4-4.8l-.5-.2Z" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
       <circle cx="9.3" cy="15.4" r="1.2" fill="currentColor" stroke="none" />
+    </>
+  ),
+  fretboard: (
+    <>
+      <rect x="3" y="5" width="18" height="14" rx="2.6" fill="none" stroke="currentColor" strokeWidth="1.8" />
+      <path d="M7.6 5v14M12 5v14M16.4 5v14" fill="none" stroke="currentColor" strokeWidth="1.3" opacity="0.7" />
+      <path d="M3 8.5h18M3 12h18M3 15.5h18" fill="none" stroke="currentColor" strokeWidth="1.4" />
+      <circle cx="9.8" cy="10.2" r="1.05" fill="currentColor" stroke="none" />
+      <circle cx="14.2" cy="13.8" r="1.05" fill="currentColor" stroke="none" />
     </>
   ),
   chords: (

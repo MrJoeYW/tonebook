@@ -364,6 +364,37 @@ describe('首页', () => {
     expect(screen.getByTestId('bottom-nav-me')).toHaveAttribute('aria-current', 'page')
     expect(screen.getByTestId('bottom-nav-tools')).not.toHaveAttribute('aria-current')
   })
+
+  it('具体工具页底部导航切换为六个工具，并去掉顶部工具标签栏', () => {
+    render(
+      <MemoryRouter initialEntries={['/tools/fretboard']}>
+        <AppRoutes />
+      </MemoryRouter>,
+    )
+
+    // 顶部旧的工具标签栏已移除
+    expect(document.querySelector('.tool-tabs')).toBeNull()
+    expect(screen.queryByRole('navigation', { name: '切换工具' })).not.toBeInTheDocument()
+
+    // 底部导航换成六个工具
+    const nav = screen.getByRole('navigation', { name: '工具切换' })
+    expect(within(nav).getAllByRole('link').map((el) => el.getAttribute('aria-label'))).toEqual([
+      '钢琴',
+      '指板',
+      '和弦',
+      '五度圈',
+      '听音',
+      '节拍器',
+    ])
+    expect(screen.queryByTestId('bottom-nav-learn')).not.toBeInTheDocument()
+    expect(screen.getByTestId('tool-nav-fretboard')).toHaveAttribute('aria-current', 'page')
+    expect(screen.getByTestId('tool-nav-piano')).not.toHaveAttribute('aria-current')
+
+    fireEvent.click(screen.getByTestId('tool-nav-circle'))
+    expect(screen.getByRole('heading', { level: 1, name: '五度圈' })).toBeInTheDocument()
+    expect(screen.getByTestId('tool-nav-circle')).toHaveAttribute('aria-current', 'page')
+    expect(screen.getByTestId('tool-nav-fretboard')).not.toHaveAttribute('aria-current')
+  })
 })
 
 describe('节奏篇：顺序、解锁与页面', () => {

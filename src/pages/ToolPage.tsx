@@ -1,7 +1,7 @@
-import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
+import { Link, useParams } from 'react-router-dom'
 import type { ToolId } from '../content/types'
 import { getLesson } from '../content'
-import { TOOLS, getTool } from '../content/tools'
+import { getTool } from '../content/tools'
 import { ChordExplorerTool } from '../components/tools/ChordExplorerTool'
 import { EarTrainingTool } from '../components/tools/EarTrainingTool'
 import { FretboardTool } from '../components/tools/FretboardTool'
@@ -40,18 +40,11 @@ function renderTool(id: ToolId) {
 export function ToolPage() {
   const { toolId } = useParams()
   const tool = toolId ? getTool(toolId) : undefined
-  const location = useLocation()
-  const navigate = useNavigate()
   const handoff = useHandoff()
   const fromLesson = handoff.fromLessonId ? getLesson(handoff.fromLessonId) : undefined
   useDocumentTitle(tool ? `${tool.name} · 工具箱` : '找不到页面')
 
   if (!tool) return <NotFoundPage />
-
-  const switchTool = (id: ToolId) => {
-    // 保留 location.state，这样在工具之间切换后仍能返回原来的课程
-    navigate(`/tools/${id}`, { state: location.state })
-  }
 
   return (
     <div className="page tool-page" data-tool={tool.id}>
@@ -85,21 +78,6 @@ export function ToolPage() {
             <p>{tool.description}</p>
           </div>
         </header>
-
-        <nav className="tool-tabs" aria-label="切换工具">
-          {TOOLS.map((t) => (
-            <button
-              key={t.id}
-              type="button"
-              className={`tool-tab ${t.id === tool.id ? 'is-active' : ''}`}
-              aria-current={t.id === tool.id ? 'page' : undefined}
-              onClick={() => switchTool(t.id)}
-            >
-              <Icon name={TOOL_ICONS[t.id]} size={16} />
-              <span>{t.short}</span>
-            </button>
-          ))}
-        </nav>
 
         <div className="tool-body">{renderTool(tool.id)}</div>
       </div>

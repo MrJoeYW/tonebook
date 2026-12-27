@@ -147,6 +147,31 @@
   transform: translateX(0);
 }
 
+/* 具体工具页：底部导航切换为六个工具 */
+.bottom-nav-shell.is-tools {
+  gap: 2px;
+  padding: 5px;
+}
+
+.bottom-nav-shell.is-tools .bottom-nav-item {
+  height: 54px;
+}
+
+.bottom-nav-shell.is-tools .bottom-nav-item.is-active {
+  flex-grow: 2.7;
+  gap: 5px;
+  padding: 0 10px;
+}
+
+.bottom-nav-shell.is-tools .bottom-nav-icon svg {
+  width: 20px;
+  height: 20px;
+}
+
+.bottom-nav-shell.is-tools .bottom-nav-label {
+  font-size: 12.5px;
+}
+
 /* ==========================================================================
    首页 · Hero
    ========================================================================== */

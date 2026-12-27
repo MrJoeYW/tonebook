@@ -1,6 +1,8 @@
 import { Link, useLocation } from 'react-router-dom'
+import { TOOLS } from '../content/tools'
 import { Icon } from './Icon'
 import type { IconName } from './Icon'
+import { TOOL_ICONS } from './ToolCard'
 
 interface BottomNavItem {
   to: string
@@ -23,7 +25,7 @@ const NAV_ITEMS: BottomNavItem[] = [
     label: '工具',
     icon: 'tool',
     testId: 'tools',
-    match: (pathname) => pathname === '/tools' || pathname.startsWith('/tools/'),
+    match: (pathname) => pathname === '/tools',
   },
   {
     to: '/me',
@@ -35,11 +37,46 @@ const NAV_ITEMS: BottomNavItem[] = [
 ]
 
 /**
- * 底部浮动主导航：固定在最上层，磨砂玻璃胶囊 + 选中项黑色标签展开（图标 + 文字）。
- * 乐理覆盖学习路径与课程页；工具覆盖工具箱与各工具页；我的为个人学习记录页。
+ * 底部浮动主导航：固定在最上层，磨砂玻璃胶囊 + 选中项深色标签展开。
+ * - 主导航：乐理 / 工具 / 我的
+ * - 具体工具页：切换为六个工具（钢琴 / 指板 / 和弦 / 五度圈 / 听音 / 节拍器）
  */
 export function BottomNav() {
-  const { pathname } = useLocation()
+  const location = useLocation()
+  const { pathname } = location
+  const activeTool = TOOLS.find((tool) => pathname === tool.path)
+
+  if (activeTool) {
+    return (
+      <nav className="bottom-nav bottom-nav-tools" aria-label="工具切换">
+        <div className="bottom-nav-shell is-tools">
+          {TOOLS.map((tool) => {
+            const active = tool.id === activeTool.id
+            return (
+              <Link
+                key={tool.id}
+                to={tool.path}
+                state={location.state}
+                className={`bottom-nav-item ${active ? 'is-active' : ''}`}
+                aria-current={active ? 'page' : undefined}
+                aria-label={tool.short}
+                title={tool.short}
+                data-testid={`tool-nav-${tool.id}`}
+                onClick={() => {
+                  if (active) window.scrollTo({ top: 0, behavior: 'smooth' })
+                }}
+              >
+                <span className="bottom-nav-icon" aria-hidden="true">
+                  <Icon name={TOOL_ICONS[tool.id]} size={20} />
+                </span>
+                <span className="bottom-nav-label">{tool.short}</span>
+              </Link>
+            )
+          })}
+        </div>
+      </nav>
+    )
+  }
 
   return (
     <nav className="bottom-nav" aria-label="主导航">

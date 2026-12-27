@@ -248,18 +248,6 @@
     border-radius: 16px;
   }
 
-  .tool-tabs {
-    width: 100%;
-    justify-content: space-between;
-  }
-
-  .tool-tab {
-    flex: 1;
-    justify-content: center;
-    padding: 8px 6px;
-    font-size: 12.5px;
-  }
-
   .lab-tabs {
     grid-template-columns: 1fr;
   }
@@ -443,10 +431,6 @@
   .prose thead th,
   .prose tbody td {
     padding: 8px 9px;
-  }
-
-  .tool-tab span {
-    display: none;
   }
 
   .locked-panel,

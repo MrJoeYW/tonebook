@@ -6,7 +6,7 @@ import type { IconName } from './Icon'
 
 export const TOOL_ICONS: Record<ToolId, IconName> = {
   piano: 'piano',
-  fretboard: 'guitar',
+  fretboard: 'fretboard',
   chords: 'chords',
   circle: 'circle',
   'ear-training': 'ear',
