@@ -1,7 +1,4 @@
-import { Link, Outlet } from 'react-router-dom'
-import { lessonIds, lessons } from '../content'
-import { countCompletedLessons } from '../progress/logic'
-import { useProgress } from '../progress/useProgress'
+import { Outlet } from 'react-router-dom'
 import { BottomNav } from './BottomNav'
 
 export function BrandMark({ size = 38 }: { size?: number }) {
@@ -20,63 +17,14 @@ export function BrandMark({ size = 38 }: { size?: number }) {
 }
 
 export function Layout() {
-  const progress = useProgress()
-  const completed = countCompletedLessons(progress, lessonIds)
-  const percent = Math.round((completed / lessons.length) * 100)
-
   return (
     <div className="site">
       <a className="skip-link" href="#main-content">
         跳到主要内容
       </a>
-      <header className="site-header">
-        <div className="container header-inner">
-          <Link to="/" className="brand" aria-label="拾音 · 返回乐理">
-            <BrandMark />
-            <span className="brand-text">
-              <strong>拾音</strong>
-              <small>把乐理弹给你听</small>
-            </span>
-          </Link>
-          <Link
-            to="/"
-            className="header-progress"
-            aria-label={`学习进度：已完成 ${completed} / ${lessons.length} 课，点击查看学习路径`}
-            title="学习进度保存在当前浏览器"
-          >
-            <span className="header-progress-text">
-              已完成 <strong>{completed}</strong> / {lessons.length}
-            </span>
-            <span className="header-progress-track" aria-hidden="true">
-              <i style={{ width: `${percent}%` }} />
-            </span>
-          </Link>
-        </div>
-      </header>
-
       <main id="main-content" className="site-main" tabIndex={-1}>
         <Outlet />
       </main>
-
-      <footer className="site-footer">
-        <div className="container footer-inner">
-          <div className="footer-brand">
-            <BrandMark size={34} />
-            <div>
-              <strong>拾音</strong>
-              <p>原创课程 · 无需登录 · 学习进度与错题只保存在这台设备上</p>
-            </div>
-          </div>
-          <nav className="footer-nav" aria-label="页脚导航">
-            <Link to="/">乐理</Link>
-            <Link to="/tools">工具</Link>
-            <Link to="/me">我的</Link>
-            <Link to="/tools/piano">虚拟钢琴</Link>
-            <Link to="/tools/ear-training?tab=practice">听音练习</Link>
-          </nav>
-        </div>
-      </footer>
-
       <BottomNav />
     </div>
   )
