@@ -1,6 +1,6 @@
-import { Link } from 'react-router-dom'
 import type { ToolDef } from '../content/tools'
 import type { ToolId } from '../content/types'
+import { SlideLink } from '../lib/pageTransition'
 import { Icon } from './Icon'
 import type { IconName } from './Icon'
 
@@ -15,7 +15,7 @@ export const TOOL_ICONS: Record<ToolId, IconName> = {
 
 export function ToolCard({ tool, compact = false }: { tool: ToolDef; compact?: boolean }) {
   return (
-    <Link to={tool.path} className={`tool-card tool-card-${tool.id} ${compact ? 'is-compact' : ''}`}>
+    <SlideLink to={tool.path} className={`tool-card tool-card-${tool.id} ${compact ? 'is-compact' : ''}`}>
       <div className="tool-card-head">
         <span className="tool-icon" aria-hidden="true">
           <Icon name={TOOL_ICONS[tool.id]} size={compact ? 22 : 25} />
@@ -35,6 +35,6 @@ export function ToolCard({ tool, compact = false }: { tool: ToolDef; compact?: b
         {tool.cta}
         <Icon name="arrowRight" size={15} />
       </span>
-    </Link>
+    </SlideLink>
   )
 }

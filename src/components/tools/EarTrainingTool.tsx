@@ -11,7 +11,7 @@ interface EarSettings {
 
 /**
  * 工具 05：音程与听音练习。
- * 两个标签页：音程对照（可点击的钢琴音程探索器）与听音练习（播放两个音，辨认音程）。
+ * 两个标签页：音程对照（可点击的钢琴音程探索器）与听音练习（随机辨认单音、音程与和弦性质）。
  */
 export function EarTrainingTool() {
   const [searchParams, setSearchParams] = useSearchParams()

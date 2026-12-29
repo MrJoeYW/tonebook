@@ -40,7 +40,7 @@ function chosenTextOfPiano(info: PianoKeyInfo): string {
 
 /**
  * 课程小练习：
- * 逐题作答、即时反馈与错误解释；全部完成后按 60% 通过线记录成绩、解锁下一课并列出错题回顾。
+ * 逐题作答、即时反馈与错误解释；全部完成后按 60% 通过线记录成绩、标记完成并列出错题回顾。
  */
 export function Quiz({ lesson, nextLesson }: QuizProps) {
   const questions = lesson.quiz
@@ -200,10 +200,10 @@ export function Quiz({ lesson, nextLesson }: QuizProps) {
               {result.passed ? (
                 nextLesson ? (
                   <>
-                    第 {lesson.number} 课已经标记为完成，下一课 <strong>第 {nextLesson.number} 课 · {nextLesson.title}</strong> 已解锁。
+                    第 {lesson.number} 课已经标记为完成。下一课是 <strong>第 {nextLesson.number} 课 · {nextLesson.title}</strong>。
                   </>
                 ) : (
-                  '全部课程完成！你已从音名、节奏节拍一路走到了七和弦、转位与基础调式，可以用工具箱继续练习听音与指板。'
+                  '全部课程完成！你已从音名、节奏节拍一路走到了七和弦、转位、基础调式与四种常用谱式，可以用工具箱继续练习听音与指板。'
                 )
               ) : (
                 '别灰心，错题不是扣分，而是告诉你哪里需要再看一眼。读一读下面的解析，然后重新挑战。'
@@ -277,7 +277,7 @@ export function Quiz({ lesson, nextLesson }: QuizProps) {
       <div className="quiz-head">
         <div className="quiz-progress-text">
           <span className="quiz-kicker">第 {index + 1} / {total} 题</span>
-          <span className="quiz-rule">答对至少 {threshold} 题即可通过并解锁下一课</span>
+          <span className="quiz-rule">答对至少 {threshold} 题即可通过并标记完成</span>
         </div>
         {lessonProgress.bestScore !== null && (
           <span className="quiz-best">历史最好 {lessonProgress.bestScore}%</span>

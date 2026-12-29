@@ -1,109 +1,134 @@
 import { useRef, useState } from 'react'
 import { audioEngine } from '../../audio/engine'
-import { intervalFromSemitones, LESSON_INTERVALS } from '../../music/intervals'
-import { prettyMidiName } from '../../music/pitch'
+import {
+  createEarQuestionGenerator,
+  describeEarQuestion,
+  EAR_PRACTICE_MODES,
+  EAR_REFERENCE_MIDI,
+  earMistakePrompt,
+  earOptionLabel,
+  isEarPracticeMode,
+} from '../../music/earTraining'
+import type { EarOption, EarPracticeMode, EarQuestion, EarQuestionGenerator } from '../../music/earTraining'
 import { recordEarAnswer, recordMistake, resetEarTraining } from '../../progress/store'
 import { useProgress } from '../../progress/useProgress'
+import { useToolSetting } from '../../progress/useToolSetting'
 import { Icon } from '../Icon'
 
-type PlayMode = 'melodic' | 'harmonic'
-
-interface Question {
-  id: number
-  low: number
-  high: number
-  semitones: number
-  mode: PlayMode
-}
-
 interface Answered {
-  semitones: number
+  chosenId: string
   correct: boolean
 }
 
-const ROOT_MIDIS = [60, 62, 64, 65, 67, 69, 71]
-const POOL = LESSON_INTERVALS.map((s) => ({ semitones: s, info: intervalFromSemitones(s)! }))
-
-function createQuestion(seq: number): Question {
-  const semitones = LESSON_INTERVALS[Math.floor(Math.random() * LESSON_INTERVALS.length)]
-  const low = ROOT_MIDIS[Math.floor(Math.random() * ROOT_MIDIS.length)]
-  const mode: PlayMode = Math.random() < 0.5 ? 'melodic' : 'harmonic'
-  return {
-    id: Date.now() * 100 + seq,
-    low,
-    high: low + semitones,
-    semitones,
-    mode,
-  }
+interface EarSettings {
+  mode?: EarPracticeMode
 }
 
-function prettyWithOctave(midi: number): string {
-  return prettyMidiName(midi)
+function playHint(question: EarQuestion): string {
+  if (question.kind === 'note') return '目标音来自 C 大调白键，可先听参考音 C4（Do）'
+  if (question.kind === 'interval') return question.playMode === 'melodic' ? '两个音会先后响起' : '两个音会同时响起'
+  return '整个和弦会同时响起'
 }
 
-function modeLabel(mode: PlayMode): string {
-  return mode === 'melodic' ? '先后弹奏 · 旋律音程' : '同时弹奏 · 和声音程'
+function optionGroupLabel(question: EarQuestion): string {
+  if (question.kind === 'note') return '选择你听到的单音'
+  if (question.kind === 'interval') return '选择你听到的音程'
+  return '选择你听到的和弦性质'
 }
 
 /**
- * 听音练习：随机播放两个音（先后或同时），从六个常用音程中选择答案。
- * 即时显示对错与音名解析，答错记入错题本，连对与正确率保存到本地。
+ * 听音练习：
+ * - 支持混合、单音、音程、和弦四种模式，单音附带 C4 参考音
+ * - 题目与选项都来自洗牌牌堆，同轮不重复、跨轮不连出，混合模式随机抽题型
+ * - 答错记入错题本，连对与正确率保存到本地
  */
 export function EarTrainer() {
   const progress = useProgress()
   const stats = progress.earTraining
-  const seqRef = useRef(0)
-  const [question, setQuestion] = useState<Question>(() => {
-    seqRef.current += 1
-    return createQuestion(seqRef.current)
-  })
+  const [settings, updateSettings] = useToolSetting<EarSettings>('ear-training', {})
+  const mode: EarPracticeMode = isEarPracticeMode(settings.mode) ? settings.mode : 'mixed'
+  const generatorRef = useRef<EarQuestionGenerator | null>(null)
+  if (!generatorRef.current) generatorRef.current = createEarQuestionGenerator()
+
+  const [question, setQuestion] = useState<EarQuestion>(() => generatorRef.current!.next(mode))
   const [answered, setAnswered] = useState<Answered | null>(null)
   const [hasPlayed, setHasPlayed] = useState(false)
 
   const accuracy = stats.total > 0 ? Math.round((stats.correct / stats.total) * 100) : 0
 
-  const playQuestion = (q: Question) => {
+  const playQuestion = (next: EarQuestion) => {
     audioEngine.resume()
-    if (q.mode === 'melodic') {
-      audioEngine.playSequence([q.low, q.high], { noteDuration: 0.72, gap: 0.08, timbre: 'piano' })
+    if (next.kind === 'note') {
+      audioEngine.playNote(next.midi, { duration: 1.25, timbre: 'piano' })
+    } else if (next.kind === 'interval') {
+      if (next.playMode === 'melodic') {
+        audioEngine.playSequence([next.low, next.high], { noteDuration: 0.72, gap: 0.08, timbre: 'piano' })
+      } else {
+        audioEngine.playChord([next.low, next.high], { duration: 1.6, timbre: 'piano' })
+      }
     } else {
-      audioEngine.playChord([q.low, q.high], { duration: 1.6, timbre: 'piano' })
+      audioEngine.playChord(next.voicing, { duration: 1.9, timbre: 'piano', stagger: 0.02 })
     }
     setHasPlayed(true)
   }
 
-  const answer = (semitones: number, nameZh: string) => {
-    if (answered || !hasPlayed) return
-    const info = intervalFromSemitones(question.semitones)!
-    const correct = semitones === question.semitones
-    const explanation = `${prettyWithOctave(question.low)} → ${prettyWithOctave(question.high)}，相距 ${question.semitones} 个半音，是${info.nameZh}。`
-    if (!correct) {
-      recordMistake({
-        source: 'ear-training',
-        questionId: `ear-${question.id}`,
-        prompt: `听辨音程（${question.mode === 'melodic' ? '先后弹奏' : '同时弹奏'}）：这两个音构成什么音程？`,
-        chosen: nameZh,
-        correct: info.nameZh,
-        explanation,
-      })
-    }
-    recordEarAnswer(correct)
-    setAnswered({ semitones, correct })
+  const playReference = () => {
+    audioEngine.resume()
+    audioEngine.playNote(EAR_REFERENCE_MIDI, { duration: 0.95, timbre: 'piano' })
   }
 
-  const nextQuestion = () => {
-    seqRef.current += 1
-    const next = createQuestion(seqRef.current)
+  const loadQuestion = (nextMode: EarPracticeMode, autoplay: boolean) => {
+    const next = generatorRef.current!.next(nextMode)
     setQuestion(next)
     setAnswered(null)
     setHasPlayed(false)
-    playQuestion(next)
+    if (autoplay) playQuestion(next)
   }
 
-  const qInfo = intervalFromSemitones(question.semitones)!
+  const selectMode = (nextMode: EarPracticeMode) => {
+    if (nextMode === mode) return
+    updateSettings({ mode: nextMode })
+    loadQuestion(nextMode, false)
+  }
+
+  const answer = (option: EarOption) => {
+    if (answered || !hasPlayed) return
+    const correct = option.id === question.correctOptionId
+    if (!correct) {
+      recordMistake({
+        source: 'ear-training',
+        questionId: question.id,
+        prompt: earMistakePrompt(question),
+        chosen: earOptionLabel(option),
+        correct: question.correctLabel,
+        explanation: describeEarQuestion(question),
+      })
+    }
+    recordEarAnswer(correct)
+    setAnswered({ chosenId: option.id, correct })
+  }
+
+  const nextQuestion = () => {
+    loadQuestion(mode, true)
+  }
 
   return (
     <div className="ear-trainer">
+      <div className="ear-modes" role="group" aria-label="选择题型">
+        {EAR_PRACTICE_MODES.map((item) => (
+          <button
+            key={item.id}
+            type="button"
+            className={`ear-mode-btn ${mode === item.id ? 'is-active' : ''}`}
+            aria-pressed={mode === item.id}
+            onClick={() => selectMode(item.id)}
+            data-testid={`ear-mode-${item.id}`}
+          >
+            {item.label}
+          </button>
+        ))}
+      </div>
+
       <div className="ear-stats" aria-label="听音练习统计">
         <div className="ear-stat">
           <span className="control-label">当前连对</span>
@@ -131,42 +156,67 @@ export function EarTrainer() {
 
       <div className="ear-stage">
         <div className="ear-stage-head">
-          <span className="ear-mode-badge">{modeLabel(question.mode)}</span>
-          <h3>听一听，这两个音构成什么音程？</h3>
+          <span className="ear-mode-badge" data-testid="ear-badge">{question.badge}</span>
+          <h3 data-testid="ear-prompt">{question.prompt}</h3>
         </div>
 
-        <button
-          type="button"
-          className="ear-play-btn"
-          onClick={() => playQuestion(question)}
-          data-testid="ear-play"
-        >
-          <span className="ear-play-icon">
-            <Icon name="volume" size={26} />
-          </span>
-          <span>
-            <strong>{answered ? '再听一次' : hasPlayed ? '再播放一遍' : '播放题目'}</strong>
-          </span>
-        </button>
+        <div className="ear-play-row">
+          <button
+            type="button"
+            className="ear-play-btn"
+            onClick={() => playQuestion(question)}
+            data-testid="ear-play"
+          >
+            <span className="ear-play-icon">
+              <Icon name="volume" size={26} />
+            </span>
+            <span>
+              <strong>{answered ? '再听一次' : hasPlayed ? '再播放一遍' : '播放题目'}</strong>
+              <small>{playHint(question)}</small>
+            </span>
+          </button>
 
-        <div className="ear-options" role="group" aria-label="选择你听到的音程">
-          {POOL.map((option) => {
-            const isChosen = answered?.semitones === option.semitones
-            const isCorrectOption = answered && option.semitones === question.semitones
+          {question.kind === 'note' && (
+            <button
+              type="button"
+              className="ear-reference-btn"
+              onClick={playReference}
+              data-testid="ear-reference"
+            >
+              <span className="ear-reference-icon">
+                <Icon name="volume" size={17} />
+              </span>
+              <span>
+                <strong>参考音 C4</strong>
+                <small>Do · 先建立基准</small>
+              </span>
+            </button>
+          )}
+        </div>
+
+        <div
+          className={`ear-options ${question.options.length > 6 ? 'is-quad' : ''}`}
+          role="group"
+          aria-label={optionGroupLabel(question)}
+        >
+          {question.options.map((option) => {
+            const isChosen = answered?.chosenId === option.id
+            const isCorrectOption = Boolean(answered) && option.id === question.correctOptionId
             const showWrong = Boolean(answered) && isChosen && !answered?.correct
             return (
               <button
-                key={option.semitones}
+                key={option.id}
                 type="button"
                 className={`ear-option ${isCorrectOption ? 'is-correct' : ''} ${showWrong ? 'is-wrong' : ''} ${
                   answered && !isCorrectOption && !showWrong ? 'is-dim' : ''
                 }`}
-                onClick={() => answer(option.semitones, option.info.nameZh)}
+                onClick={() => answer(option)}
                 disabled={!hasPlayed || Boolean(answered)}
-                data-testid={`ear-option-${option.semitones}`}
+                data-testid={`ear-option-${option.id}`}
               >
-                <span className="ear-option-dot" style={{ background: option.info.color }} />
-                <span>{option.info.nameZh}</span>
+                <span className="ear-option-dot" style={{ background: option.color }} />
+                <span className="ear-option-label">{option.label}</span>
+                {option.hint && <small className="ear-option-hint">{option.hint}</small>}
               </button>
             )
           })}
@@ -175,12 +225,8 @@ export function EarTrainer() {
         <div className="ear-feedback-slot" aria-live="polite">
           {answered && (
             <div className={`feedback ${answered.correct ? 'feedback-ok' : 'feedback-err'} ear-feedback`} data-testid="ear-feedback">
-              <strong>{answered.correct ? '答对了！' : `正确答案是${qInfo.nameZh}。`}</strong>{' '}
-              {prettyWithOctave(question.low)} 到 {prettyWithOctave(question.high)} 相距 {question.semitones} 个半音，是{qInfo.nameZh}。
-              {question.semitones === 7 && ' 它听起来空旷、稳定。'}
-              {question.semitones === 12 && ' 音名相同、音高翻倍。'}
-              {question.semitones === 4 && ' 比小三度宽一个半音，色彩明亮。'}
-              {question.semitones === 3 && ' 比大三度窄一个半音，色彩柔和。'}
+              <strong>{answered.correct ? '答对了！' : `正确答案是${question.correctLabel}。`}</strong>{' '}
+              {describeEarQuestion(question)}
             </div>
           )}
         </div>

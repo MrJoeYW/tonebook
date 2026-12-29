@@ -1,6 +1,7 @@
 import { useCallback } from 'react'
-import { useLocation, useNavigate } from 'react-router-dom'
+import { useLocation } from 'react-router-dom'
 import type { ToolId } from '../content/types'
+import { useSlideNavigate } from './pageTransition'
 
 export interface HandoffLocationState {
   /** 从哪一节课程跳转而来 */
@@ -24,7 +25,7 @@ export function toSearchString(params: QueryParams = {}): string {
 
 /** 打开工具箱页面，并记下来源课程与滚动位置 */
 export function useOpenTool() {
-  const navigate = useNavigate()
+  const navigate = useSlideNavigate()
   return useCallback(
     (tool: ToolId, params: QueryParams = {}, fromLessonId?: string) => {
       const state: HandoffLocationState = {

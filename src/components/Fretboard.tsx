@@ -218,14 +218,14 @@ export function Fretboard({
             />
           ))}
 
-          {/* 琴弦 */}
+          {/* 琴弦：第 1 弦最细，第 6 弦最粗 */}
           {GUITAR_STRINGS.map((str) => {
             const y = stringY(str.string)
-            const thickness = 1.1 + (6 - str.string) * 0.34
+            const thickness = 1.1 + (str.string - 1) * 0.34
             return (
-              <g key={str.string}>
+              <g key={str.string} className="fret-string" data-string={str.string}>
                 <line x1={LABEL_W + 2} y1={y} x2={boardRight - 3} y2={y} stroke="#0F0C0A" strokeWidth={thickness + 1.4} opacity={0.35} />
-                <line x1={LABEL_W + 2} y1={y} x2={boardRight - 3} y2={y} stroke="#D9CCB8" strokeWidth={thickness} opacity={0.88} />
+                <line className="fret-string-line" x1={LABEL_W + 2} y1={y} x2={boardRight - 3} y2={y} stroke="#D9CCB8" strokeWidth={thickness} opacity={0.88} />
               </g>
             )
           })}

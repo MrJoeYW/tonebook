@@ -1154,10 +1154,9 @@ a.lesson-nav-card:hover {
 }
 
 /* ==========================================================================
-   锁定页与 404
+   404
    ========================================================================== */
 
-.locked-panel,
 .notfound-panel {
   display: flex;
   flex-direction: column;
@@ -1172,26 +1171,12 @@ a.lesson-nav-card:hover {
   box-shadow: var(--shadow-md);
 }
 
-.locked-icon {
-  width: 64px;
-  height: 64px;
-  margin-bottom: 6px;
-  border-radius: 20px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--surface-2);
-  color: var(--muted);
-}
-
-.locked-panel h1,
 .notfound-panel h1 {
   font-size: clamp(26px, 3vw, 36px);
   font-weight: 800;
   line-height: 1.3;
 }
 
-.locked-panel p,
 .notfound-panel p {
   max-width: 520px;
   font-size: 15px;
@@ -1199,7 +1184,6 @@ a.lesson-nav-card:hover {
   color: var(--ink-soft);
 }
 
-.locked-actions,
 .notfound-actions {
   display: flex;
   flex-wrap: wrap;

@@ -1,4 +1,4 @@
-import { Link, useParams } from 'react-router-dom'
+import { useParams } from 'react-router-dom'
 import type { ToolId } from '../content/types'
 import { getLesson } from '../content'
 import { getTool } from '../content/tools'
@@ -12,6 +12,7 @@ import { Icon } from '../components/Icon'
 import { TOOL_ICONS } from '../components/ToolCard'
 import { useHandoff } from '../lib/navigation'
 import { useDocumentTitle } from '../lib/hooks'
+import { SlideLink } from '../lib/pageTransition'
 import { NotFoundPage } from './NotFoundPage'
 
 function renderTool(id: ToolId) {
@@ -51,7 +52,7 @@ export function ToolPage() {
       <div className="container">
         <div className="tool-topbar">
           {fromLesson ? (
-            <Link
+            <SlideLink
               to={`/lesson/${fromLesson.id}`}
               state={{ restoreScrollY: handoff.scrollY }}
               className="back-link"
@@ -59,12 +60,12 @@ export function ToolPage() {
             >
               <Icon name="arrowLeft" size={15} />
               返回第 {fromLesson.number} 课 · {fromLesson.title}
-            </Link>
+            </SlideLink>
           ) : (
-            <Link to="/tools" className="back-link">
+            <SlideLink to="/tools" className="back-link">
               <Icon name="arrowLeft" size={15} />
               工具箱
-            </Link>
+            </SlideLink>
           )}
         </div>
 

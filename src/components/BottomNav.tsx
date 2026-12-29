@@ -1,5 +1,6 @@
-import { Link, useLocation } from 'react-router-dom'
+import { useLocation } from 'react-router-dom'
 import { TOOLS } from '../content/tools'
+import { SlideLink } from '../lib/pageTransition'
 import { Icon } from './Icon'
 import type { IconName } from './Icon'
 import { TOOL_ICONS } from './ToolCard'
@@ -53,7 +54,7 @@ export function BottomNav() {
           {TOOLS.map((tool) => {
             const active = tool.id === activeTool.id
             return (
-              <Link
+              <SlideLink
                 key={tool.id}
                 to={tool.path}
                 state={location.state}
@@ -62,15 +63,17 @@ export function BottomNav() {
                 aria-label={tool.short}
                 title={tool.short}
                 data-testid={`tool-nav-${tool.id}`}
-                onClick={() => {
-                  if (active) window.scrollTo({ top: 0, behavior: 'smooth' })
+                onClick={(event) => {
+                  if (!active) return
+                  event.preventDefault()
+                  window.scrollTo({ top: 0, behavior: 'smooth' })
                 }}
               >
                 <span className="bottom-nav-icon" aria-hidden="true">
                   <Icon name={TOOL_ICONS[tool.id]} size={20} />
                 </span>
                 <span className="bottom-nav-label">{tool.short}</span>
-              </Link>
+              </SlideLink>
             )
           })}
         </div>
@@ -84,22 +87,24 @@ export function BottomNav() {
         {NAV_ITEMS.map((item) => {
           const active = item.match(pathname)
           return (
-            <Link
+            <SlideLink
               key={item.to}
               to={item.to}
               className={`bottom-nav-item ${active ? 'is-active' : ''}`}
               aria-current={active ? 'page' : undefined}
               aria-label={item.label}
               data-testid={`bottom-nav-${item.testId}`}
-              onClick={() => {
-                if (active && pathname === item.to) window.scrollTo({ top: 0, behavior: 'smooth' })
+              onClick={(event) => {
+                if (pathname !== item.to) return
+                event.preventDefault()
+                window.scrollTo({ top: 0, behavior: 'smooth' })
               }}
             >
               <span className="bottom-nav-icon" aria-hidden="true">
                 <Icon name={item.icon} size={22} />
               </span>
               <span className="bottom-nav-label">{item.label}</span>
-            </Link>
+            </SlideLink>
           )
         })}
       </div>

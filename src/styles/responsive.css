@@ -112,7 +112,8 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .ear-options {
+  .ear-options,
+  .ear-options.is-quad {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
@@ -344,8 +345,22 @@
     grid-template-columns: 1fr;
   }
 
+  .ear-options.is-quad {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .ear-option {
+    padding: 11px 12px;
+  }
+
   .ear-stage {
     padding: 16px 14px 18px;
+  }
+
+  .ear-play-btn,
+  .ear-reference-btn {
+    flex-basis: 100%;
+    max-width: none;
   }
 
   .ear-reset {
@@ -433,7 +448,6 @@
     padding: 8px 9px;
   }
 
-  .locked-panel,
   .notfound-panel {
     padding: 32px 20px;
   }

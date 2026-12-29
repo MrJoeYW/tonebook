@@ -74,7 +74,7 @@ export interface LessonMeta {
   id: string
   slug: string
   number: number
-  /** 所属模块：准备篇 / 旋律篇 / 和弦篇 / 进阶篇 */
+  /** 所属模块：准备篇 / 节奏篇 / 旋律篇 / 和弦篇 / 进阶篇 */
   module: string
   moduleEn: string
   title: string
@@ -101,7 +101,7 @@ export interface LessonMeta {
   }
   /** 小练习 3-5 题 */
   quiz: QuizQuestion[]
-  /** 解锁条件 */
+  /** 前置课程信息（当前版本不用于锁定课程） */
   unlock: UnlockRule
   /** 课后动手任务 */
   task: string

@@ -1,0 +1,118 @@
+/* ==========================================================================
+   页面切换动效：底部导航与工具切换时，页面按视觉顺序左右滑动
+   - 新页面整页从切换方向推入（保持不透明，避免新旧文字重影）
+   - 旧页面向反方向小幅位移形成视差，随后被新页面覆盖
+   - 只使用 transform，由合成器执行；底部导航固定在原位
+   ========================================================================== */
+
+:root {
+  --page-slide-duration: 420ms;
+  --page-slide-ease: cubic-bezier(0.32, 0.72, 0, 1);
+  --page-slide-parallax: 24%;
+}
+
+/* 过渡底层垫上与页面一致的暖纸背景与光晕，边缘不露白 */
+::view-transition {
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(1100px 560px at 88% -8%, rgba(207, 229, 216, 0.7), transparent 60%),
+    radial-gradient(900px 520px at -8% 6%, rgba(255, 223, 196, 0.5), transparent 55%);
+}
+
+::view-transition-group(root) {
+  animation: none;
+}
+
+::view-transition-old(root) {
+  mix-blend-mode: normal;
+  animation: var(--page-slide-duration) var(--page-slide-ease) both;
+}
+
+::view-transition-new(root) {
+  z-index: 1;
+  mix-blend-mode: normal;
+  animation: var(--page-slide-duration) var(--page-slide-ease) both;
+}
+
+/* 新页面朝切换方向的一侧带一道柔和投影，强化前后层次 */
+:root[data-page-transition='forward']::view-transition-old(root) {
+  animation-name: tb-page-out-forward;
+}
+
+:root[data-page-transition='forward']::view-transition-new(root) {
+  animation-name: tb-page-in-forward;
+  box-shadow: -24px 0 48px rgba(33, 28, 22, 0.16);
+}
+
+:root[data-page-transition='backward']::view-transition-old(root) {
+  animation-name: tb-page-out-backward;
+}
+
+:root[data-page-transition='backward']::view-transition-new(root) {
+  animation-name: tb-page-in-backward;
+  box-shadow: 24px 0 48px rgba(33, 28, 22, 0.16);
+}
+
+@keyframes tb-page-out-forward {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(calc(-1 * var(--page-slide-parallax)), 0, 0);
+  }
+}
+
+@keyframes tb-page-in-forward {
+  from {
+    transform: translate3d(100%, 0, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes tb-page-out-backward {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(var(--page-slide-parallax), 0, 0);
+  }
+}
+
+@keyframes tb-page-in-backward {
+  from {
+    transform: translate3d(-100%, 0, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* 底部导航独立成固定图层：不参与根快照的滑动，且只显示切换后的导航，避免新旧叠加 */
+.bottom-nav {
+  view-transition-name: app-nav;
+}
+
+::view-transition-group(app-nav) {
+  z-index: 120;
+  animation: none;
+}
+
+::view-transition-old(app-nav) {
+  display: none;
+}
+
+::view-transition-new(app-nav) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: 0.001ms !important;
+    animation-delay: 0ms !important;
+  }
+}

@@ -16,7 +16,7 @@ import {
   setTaskDone,
   setToolSetting,
 } from '../store'
-import { getLessonStatus, isLessonUnlocked } from '../logic'
+import { getLessonStatus } from '../logic'
 import { lessons } from '../../content'
 
 const lesson1 = lessons[0]
@@ -39,17 +39,19 @@ describe('学习进度与持久化', () => {
     expect(getProgress().lastLessonId).toBe('lesson-1')
   })
 
-  it('通过小练习后标记完成并解锁下一课；未通过则不解锁', () => {
+  it('所有课程默认开放；通过小练习后标记完成，未通过不标记完成', () => {
     const p0 = getProgress()
     expect(getLessonStatus(p0, lesson1)).toBe('available')
-    expect(getLessonStatus(p0, lesson2)).toBe('locked')
+    expect(getLessonStatus(p0, lesson2)).toBe('available')
+    expect(lessons.every((lesson) => getLessonStatus(p0, lesson) === 'available')).toBe(true)
 
     recordQuizAttempt('lesson-1', { correct: 2, total: 5, passed: false })
     let p = getProgress()
     expect(p.lessons['lesson-1'].completed).toBe(false)
     expect(p.lessons['lesson-1'].attempts).toBe(1)
     expect(p.lessons['lesson-1'].lastScore).toBe(40)
-    expect(isLessonUnlocked(p, lesson2.unlock)).toBe(false)
+    expect(getLessonStatus(p, lesson1)).toBe('available')
+    expect(getLessonStatus(p, lessons[8])).toBe('available')
 
     recordQuizAttempt('lesson-1', { correct: 4, total: 5, passed: true })
     p = getProgress()
@@ -58,8 +60,8 @@ describe('学习进度与持久化', () => {
     expect(p.lessons['lesson-1'].bestScore).toBe(80)
     expect(p.lessons['lesson-1'].lastScore).toBe(80)
     expect(p.lessons['lesson-1'].completedAt).not.toBeNull()
+    expect(getLessonStatus(p, lesson1)).toBe('completed')
     expect(getLessonStatus(p, lesson2)).toBe('available')
-    expect(isLessonUnlocked(p, lessons[2].unlock)).toBe(false)
 
     // 通过后再做一次低分，不取消已完成状态，但 bestScore 保留最高分
     recordQuizAttempt('lesson-1', { correct: 1, total: 5, passed: false })

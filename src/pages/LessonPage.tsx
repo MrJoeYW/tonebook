@@ -1,14 +1,12 @@
 import { useEffect } from 'react'
 import type { ComponentType, ReactNode } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { describeUnlockRequirement, getLesson, getNextLesson, getPreviousLesson } from '../content'
-import type { Lesson } from '../content/types'
+import { getLesson, getNextLesson, getPreviousLesson } from '../content'
 import { Icon } from '../components/Icon'
 import { LessonAnimation } from '../components/LessonAnimation'
 import { LessonInteractive } from '../components/LessonInteractive'
 import { ListenButton } from '../components/ListenButton'
 import { Quiz } from '../components/Quiz'
-import { getLessonStatus, isLessonUnlocked } from '../progress/logic'
 import { getLessonProgress, recordLessonVisit, setTaskDone } from '../progress/store'
 import { useProgress } from '../progress/useProgress'
 import { useDocumentTitle } from '../lib/hooks'
@@ -54,37 +52,6 @@ function scrollToSection(id: string) {
   node?.scrollIntoView?.({ behavior: 'smooth', block: 'start' })
 }
 
-function LockedLesson({ lesson }: { lesson: Lesson }) {
-  const target = getLesson(lesson.unlock.lessonIds?.[0])
-  return (
-    <div className="page container narrow-page">
-      <div className="locked-panel" data-testid="locked-panel">
-        <span className="locked-icon" aria-hidden="true">
-          <Icon name="lock" size={28} />
-        </span>
-        <span className="eyebrow">
-          第 {lesson.number} 课 · {lesson.title}
-        </span>
-        <h1>这一课还没有解锁</h1>
-        <p>
-          请先完成 <strong>{describeUnlockRequirement(lesson)}</strong> 的小练习，达到 60% 的通过线后，本课会自动解锁。
-        </p>
-        <div className="locked-actions">
-          {target && (
-            <Link className="btn btn-primary" to={`/lesson/${target.id}`}>
-              去完成第 {target.number} 课
-              <Icon name="arrowRight" size={16} />
-            </Link>
-          )}
-          <Link className="btn btn-outline" to="/">
-            返回学习路径
-          </Link>
-        </div>
-      </div>
-    </div>
-  )
-}
-
 export function LessonPage() {
   const { lessonId } = useParams()
   const lesson = getLesson(lessonId)
@@ -98,14 +65,10 @@ export function LessonPage() {
 
   if (!lesson) return <NotFoundPage />
 
-  const status = getLessonStatus(progress, lesson)
-  if (status === 'locked') return <LockedLesson lesson={lesson} />
-
   const lp = getLessonProgress(progress, lesson.id)
   const prev = getPreviousLesson(lesson.id)
   const next = getNextLesson(lesson.id)
   const Content = lesson.Content
-  const nextUnlocked = next ? isLessonUnlocked(progress, next.unlock) : false
 
   return (
     <div className="page lesson-page">
@@ -249,30 +212,18 @@ export function LessonPage() {
                 </Link>
               )}
               {next ? (
-                nextUnlocked ? (
-                  <Link to={`/lesson/${next.id}`} className="lesson-nav-card is-next" data-testid="next-lesson-link">
-                    <span>
-                      下一课 <Icon name="arrowRight" size={15} />
-                    </span>
-                    <strong>
-                      第 {next.number} 课 · {next.title}
-                    </strong>
-                  </Link>
-                ) : (
-                  <div className="lesson-nav-card is-next is-locked" data-testid="next-lesson-locked">
-                    <span>
-                      <Icon name="lock" size={13} /> 下一课
-                    </span>
-                    <strong>
-                      第 {next.number} 课 · {next.title}
-                    </strong>
-                    <small>完成本课小练习后解锁</small>
-                  </div>
-                )
+                <Link to={`/lesson/${next.id}`} className="lesson-nav-card is-next" data-testid="next-lesson-link">
+                  <span>
+                    下一课 <Icon name="arrowRight" size={15} />
+                  </span>
+                  <strong>
+                    第 {next.number} 课 · {next.title}
+                  </strong>
+                </Link>
               ) : (
                 <Link to="/" className="lesson-nav-card is-next">
                   <span>
-                    全部完成 <Icon name="sparkle" size={15} />
+                    课程终点 <Icon name="sparkle" size={15} />
                   </span>
                   <strong>返回学习路径</strong>
                 </Link>

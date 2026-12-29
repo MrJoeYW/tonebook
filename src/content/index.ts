@@ -65,12 +65,4 @@ export function getNextLesson(id: string): Lesson | undefined {
   return index >= 0 && index < lessons.length - 1 ? lessons[index + 1] : undefined
 }
 
-/** 解锁课程需要的前置课程标题，用于提示文案 */
-export function describeUnlockRequirement(lesson: Lesson): string {
-  const ids = lesson.unlock.lessonIds ?? []
-  if (ids.length === 0) return ''
-  const numbers = ids.map((id) => lessonsById[id]?.number).filter((n): n is number => typeof n === 'number')
-  return numbers.map((n) => `第 ${n} 课`).join('、')
-}
-
 export const TOTAL_QUIZ_QUESTIONS = lessons.reduce((sum, l) => sum + l.quiz.length, 0)

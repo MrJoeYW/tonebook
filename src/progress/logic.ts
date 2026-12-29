@@ -1,24 +1,17 @@
 import type { ProgressState } from './store'
 import { getLessonProgress } from './store'
 
-/** 课程元数据里与解锁相关的部分 */
+/** 课程元数据里的前置课程信息（只用于学习路径提示，不用于锁定课程） */
 export interface UnlockRule {
   type: 'none' | 'lessons'
   lessonIds?: string[]
 }
 
-export function isLessonUnlocked(progress: ProgressState, unlock: UnlockRule): boolean {
-  if (unlock.type === 'none') return true
-  const required = unlock.lessonIds ?? []
-  return required.every((id) => progress.lessons[id]?.completed === true)
-}
+export type LessonStatus = 'completed' | 'available'
 
-export type LessonStatus = 'completed' | 'available' | 'locked'
-
-export function getLessonStatus(progress: ProgressState, lesson: { id: string; unlock: UnlockRule }): LessonStatus {
-  if (getLessonProgress(progress, lesson.id).completed) return 'completed'
-  if (isLessonUnlocked(progress, lesson.unlock)) return 'available'
-  return 'locked'
+/** 当前版本不按前置课程锁定，所有课时均可直接进入；完成状态只取决于小练习是否通过 */
+export function getLessonStatus(progress: ProgressState, lesson: { id: string }): LessonStatus {
+  return getLessonProgress(progress, lesson.id).completed ? 'completed' : 'available'
 }
 
 export function countCompletedLessons(progress: ProgressState, lessonIds: string[]): number {

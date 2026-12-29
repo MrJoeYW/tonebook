@@ -159,6 +159,19 @@ describe('钢琴与指板 · 基础交互', () => {
     fireEvent.keyDown(cell, { key: 'Enter' })
     expect(onPositionClick).toHaveBeenCalledTimes(1)
   })
+
+  it('琴弦从第 1 弦到第 6 弦逐级变粗（第 1 弦最细、第 6 弦最粗）', () => {
+    render(<Fretboard />)
+    const widths = qsa('[data-testid="fretboard"] .fret-string').map((group) => ({
+      string: Number(group.getAttribute('data-string')),
+      width: Number(group.querySelector('.fret-string-line')!.getAttribute('stroke-width')),
+    }))
+    expect(widths.map((w) => w.string)).toEqual([1, 2, 3, 4, 5, 6])
+    expect(widths[0].width).toBeLessThan(widths[5].width)
+    for (let i = 1; i < widths.length; i += 1) {
+      expect(widths[i].width).toBeGreaterThan(widths[i - 1].width)
+    }
+  })
 })
 
 describe('半音与全音试验台', () => {

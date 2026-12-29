@@ -58,10 +58,10 @@ export const TOOLS: ToolDef[] = [
     number: '05',
     name: '音程与听音练习',
     short: '听音',
-    description: '先在音程对照里点击两个音认识音程，再进入听音练习，凭耳朵辨认六种常用音程并记录连对。',
+    description: '先在音程对照里点击两个音认识音程，再进入听音练习，随机辨认单音、音程与和弦性质，并记录连对与正确率。',
     path: '/tools/ear-training',
     cta: '开始练习',
-    tags: ['音程对照', '听音练习', '连对记录'],
+    tags: ['音程对照', '单音 · 和弦', '随机出题'],
   },
   {
     id: 'metronome',

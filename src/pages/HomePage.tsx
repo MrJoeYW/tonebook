@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { describeUnlockRequirement, TOTAL_QUIZ_QUESTIONS, lessonIds, lessons, lessonsById, modules } from '../content'
+import { TOTAL_QUIZ_QUESTIONS, lessonIds, lessons, lessonsById, modules } from '../content'
 import { TOOLS } from '../content/tools'
 import type { Lesson } from '../content/types'
 import { getLessonStatus, countCompletedLessons } from '../progress/logic'
@@ -105,8 +105,6 @@ function HeroArt() {
 function LessonCard({ lesson, progress }: { lesson: Lesson; progress: ProgressState }) {
   const status = getLessonStatus(progress, lesson)
   const lp = getLessonProgress(progress, lesson.id)
-  const locked = status === 'locked'
-  const requireText = describeUnlockRequirement(lesson)
   const body = (
     <>
       <div className="lesson-card-top">
@@ -117,12 +115,8 @@ function LessonCard({ lesson, progress }: { lesson: Lesson; progress: ProgressSt
               <Icon name="check" size={13} /> 已完成
               {lp.bestScore !== null ? ` · 最好 ${lp.bestScore}%` : ''}
             </>
-          ) : status === 'available' ? (
-            lp.visited ? '继续学习' : '可以开始'
           ) : (
-            <>
-              <Icon name="lock" size={13} /> 未解锁
-            </>
+            <>{lp.visited ? '继续学习' : '可以开始'}</>
           )}
         </span>
       </div>
@@ -143,24 +137,12 @@ function LessonCard({ lesson, progress }: { lesson: Lesson; progress: ProgressSt
         <span className="lesson-meta">{lesson.difficulty}</span>
         <span className="lesson-meta">{lesson.quiz.length} 道练习</span>
         <span className="lesson-cta">
-          {locked
-            ? `完成${requireText}后解锁`
-            : status === 'completed'
-              ? '复习本课'
-              : '开始学习'}
-          {!locked && <Icon name="arrowRight" size={15} />}
+          {status === 'completed' ? '复习本课' : '开始学习'}
+          <Icon name="arrowRight" size={15} />
         </span>
       </div>
     </>
   )
-
-  if (locked) {
-    return (
-      <div className="lesson-card is-locked" aria-disabled="true" data-testid={`lesson-card-${lesson.number}`}>
-        {body}
-      </div>
-    )
-  }
 
   return (
     <Link to={`/lesson/${lesson.id}`} className={`lesson-card is-${status}`} data-testid={`lesson-card-${lesson.number}`}>
@@ -210,7 +192,7 @@ export function HomePage() {
               <span className="hero-em">弹</span>给你听。
             </h1>
             <p className="hero-lead">
-              {lessons.length} 节原创小课，从七个音名、节奏节拍一路走到七和弦、转位与基础调式。每一课都能点一点、听一听，再顺手做几道题——让规则变成耳朵里的声音。
+              {lessons.length} 节原创小课，从七个音名、节奏节拍一路走到七和弦、转位、基础调式与四种常用谱式。每一课都能点一点、听一听，再顺手做几道题——让规则变成耳朵里的声音。
             </p>
             <div className="hero-actions">
               <Link className="btn btn-primary btn-lg" to={`/lesson/${nextLesson.id}`}>

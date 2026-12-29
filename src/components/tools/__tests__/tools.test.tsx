@@ -196,10 +196,11 @@ describe('工具 05 · 音程与听音练习', () => {
     expect(screen.getByTestId('ear-play')).toBeInTheDocument()
   })
 
-  it('听音练习：先播放才能作答，答对与答错都有解析并记入统计', () => {
-    vi.spyOn(Math, 'random').mockReturnValue(0) // 大二度（2 个半音），C4 起，先后弹奏
+  it('听音练习：先播放才能作答，单音和对错解析都会记入统计与错题本', () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0) // 默认混合模式首题：单音 C4；下一题：C 大三和弦
+    const playNote = vi.spyOn(audioEngine, 'playNote').mockImplementation(() => undefined)
     const playSequence = vi.spyOn(audioEngine, 'playSequence').mockImplementation(() => undefined)
-    vi.spyOn(audioEngine, 'playChord').mockImplementation(() => undefined)
+    const playChord = vi.spyOn(audioEngine, 'playChord').mockImplementation(() => undefined)
 
     render(
       <MemoryRouter>
@@ -207,35 +208,100 @@ describe('工具 05 · 音程与听音练习', () => {
       </MemoryRouter>,
     )
 
-    expect(screen.getByTestId('ear-option-2')).toBeDisabled()
+    // 默认是混合练习，随机牌堆抽到的第一题是单音
+    expect(screen.getByTestId('ear-mode-mixed')).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByTestId('ear-prompt')).toHaveTextContent('这是哪一个音')
+    expect(screen.getByTestId('ear-option-C')).toBeDisabled()
     fireEvent.click(screen.getByTestId('ear-play'))
-    expect(playSequence).toHaveBeenCalledTimes(1)
-    expect(screen.getByTestId('ear-option-2')).not.toBeDisabled()
+    expect(playNote).toHaveBeenCalledWith(60, expect.objectContaining({ timbre: 'piano' }))
+    expect(playSequence).not.toHaveBeenCalled()
+    expect(playChord).not.toHaveBeenCalled()
+    expect(screen.getByTestId('ear-option-C')).not.toBeDisabled()
 
-    // 答对：大二度
-    fireEvent.click(screen.getByTestId('ear-option-2'))
+    // 参考音只播放 C4，不消耗作答机会
+    fireEvent.click(screen.getByTestId('ear-reference'))
+    expect(playNote).toHaveBeenLastCalledWith(60, expect.objectContaining({ timbre: 'piano' }))
+    expect(screen.getByTestId('ear-option-C')).not.toBeDisabled()
+
+    // 答对单音 C
+    fireEvent.click(screen.getByTestId('ear-option-C'))
     expect(screen.getByTestId('ear-feedback')).toHaveTextContent('答对了')
-    expect(screen.getByTestId('ear-feedback')).toHaveTextContent('C4 到 D4')
-    expect(screen.getByTestId('ear-feedback')).toHaveTextContent('大二度')
+    expect(screen.getByTestId('ear-feedback')).toHaveTextContent('C4（Do）')
+    expect(screen.getByTestId('ear-feedback')).toHaveTextContent('主音')
     expect(screen.getByTestId('ear-streak')).toHaveTextContent('1')
     expect(getProgress().earTraining).toMatchObject({ total: 1, correct: 1, streak: 1, bestStreak: 1 })
 
-    // 下一题自动播放，这次选错：小三度
+    // 下一题自动播放：牌堆抽到 C 大三和弦
     fireEvent.click(screen.getByTestId('ear-next'))
-    expect(playSequence).toHaveBeenCalledTimes(2)
-    expect(screen.getByTestId('ear-option-3')).not.toBeDisabled()
-    fireEvent.click(screen.getByTestId('ear-option-3'))
-    expect(screen.getByTestId('ear-feedback')).toHaveTextContent('正确答案是大二度')
-    expect(screen.getByTestId('ear-option-2')).toHaveClass('is-correct')
-    expect(screen.getByTestId('ear-option-3')).toHaveClass('is-wrong')
+    expect(playChord).toHaveBeenCalledTimes(1)
+    expect(playChord).toHaveBeenCalledWith([60, 64, 67], expect.objectContaining({ timbre: 'piano' }))
+    expect(screen.getByTestId('ear-prompt')).toHaveTextContent('这是哪种和弦')
+    expect(screen.queryByTestId('ear-reference')).not.toBeInTheDocument()
+    expect(screen.getByTestId('ear-option-major')).not.toBeDisabled()
+
+    // 这次选错：小三和弦
+    fireEvent.click(screen.getByTestId('ear-option-minor'))
+    expect(screen.getByTestId('ear-feedback')).toHaveTextContent('正确答案是大三和弦')
+    expect(screen.getByTestId('ear-feedback')).toHaveTextContent('C4 · E4 · G4')
+    expect(screen.getByTestId('ear-option-major')).toHaveClass('is-correct')
+    expect(screen.getByTestId('ear-option-minor')).toHaveClass('is-wrong')
     expect(getProgress().earTraining).toMatchObject({ total: 2, correct: 1, streak: 0, bestStreak: 1 })
     expect(getProgress().mistakes[0]).toMatchObject({
       source: 'ear-training',
-      chosen: '小三度',
-      correct: '大二度',
+      chosen: '小三和弦',
+      correct: '大三和弦',
     })
     expect(screen.getByTestId('ear-streak')).toHaveTextContent('0')
-    expect(getProgress().mistakes[0].explanation).toContain('相距 2 个半音')
+    expect(getProgress().mistakes[0].explanation).toContain('根音 + 大三度 + 小三度')
+  })
+
+  it('听音练习：可切换单音、音程、和弦模式，切换后重置作答状态并记住题型', () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0)
+    const playNote = vi.spyOn(audioEngine, 'playNote').mockImplementation(() => undefined)
+    const playSequence = vi.spyOn(audioEngine, 'playSequence').mockImplementation(() => undefined)
+    const playChord = vi.spyOn(audioEngine, 'playChord').mockImplementation(() => undefined)
+
+    render(
+      <MemoryRouter>
+        <EarTrainer />
+      </MemoryRouter>,
+    )
+
+    const optionCount = () => document.querySelectorAll('[data-testid^="ear-option-"]').length
+
+    // 单音：7 个白键音名、C4 参考音
+    fireEvent.click(screen.getByTestId('ear-mode-note'))
+    expect(screen.getByTestId('ear-mode-note')).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByTestId('ear-mode-mixed')).toHaveAttribute('aria-pressed', 'false')
+    expect(screen.getByTestId('ear-prompt')).toHaveTextContent('这是哪一个音')
+    expect(screen.getByTestId('ear-reference')).toBeInTheDocument()
+    expect(optionCount()).toBe(7)
+    expect(screen.getByTestId('ear-option-C')).toBeDisabled()
+    fireEvent.click(screen.getByTestId('ear-play'))
+    expect(playNote).toHaveBeenCalledWith(expect.any(Number), expect.objectContaining({ timbre: 'piano', duration: 1.25 }))
+
+    // 音程：6 个常用音程；RANDOM=0 时先后弹奏 C4→D4
+    fireEvent.click(screen.getByTestId('ear-mode-interval'))
+    expect(screen.getByTestId('ear-prompt')).toHaveTextContent('什么音程')
+    expect(screen.getByTestId('ear-badge')).toHaveTextContent('先后弹奏')
+    expect(screen.queryByTestId('ear-reference')).not.toBeInTheDocument()
+    expect(optionCount()).toBe(6)
+    expect(screen.getByTestId('ear-option-2')).toBeDisabled()
+    fireEvent.click(screen.getByTestId('ear-play'))
+    expect(playSequence).toHaveBeenCalledWith([60, 62], expect.objectContaining({ timbre: 'piano' }))
+    fireEvent.click(screen.getByTestId('ear-option-2'))
+    expect(screen.getByTestId('ear-feedback')).toHaveTextContent('大二度')
+
+    // 和弦：8 种三 / 七和弦性质；切换模式后重新等待播放
+    fireEvent.click(screen.getByTestId('ear-mode-chord'))
+    expect(screen.getByTestId('ear-prompt')).toHaveTextContent('哪种和弦')
+    expect(optionCount()).toBe(8)
+    expect(screen.queryByTestId('ear-feedback')).not.toBeInTheDocument()
+    expect(screen.getByTestId('ear-option-major')).toBeDisabled()
+    fireEvent.click(screen.getByTestId('ear-play'))
+    expect(playChord).toHaveBeenCalledWith([60, 64, 67], expect.objectContaining({ timbre: 'piano' }))
+    expect(screen.getByTestId('ear-option-major')).not.toBeDisabled()
+    expect(getProgress().toolSettings['ear-training']).toMatchObject({ mode: 'chord' })
   })
 })
 
