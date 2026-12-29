@@ -65,6 +65,10 @@ android {
             optimization {
                enable = true
             }
+            packaging {
+                // 压缩 .so 以尽量减小 APK 体积（安装时由系统解压）
+                jniLibs.useLegacyPackaging = true
+            }
             proguardFiles(
                 *fileTree(".") {
                   include("**/*.pro")
